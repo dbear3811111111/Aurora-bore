@@ -390,6 +390,95 @@ end)
 autoTab:CreateLabel("Targets player holding mesh:")
 autoTab:CreateLabel("rbxassetid://138927856041157")
 -- ==============================================
+do
+    local shaders = eA:CreateTab("Shaders")
+    local lighting = game:GetService("Lighting")
+    local storage = game:GetService("ReplicatedStorage")
+
+    local originalSkies = {}
+    local activeSky = nil
+
+    shaders:CreateSection("Sky Presets")
+
+    local status = shaders:CreateLabel("Active: Default")
+
+local presets = {
+    {"Moonlight", "AccountOVRView", "Sky"},
+    {"Golden Hour", "CoinRain", "Sky"},
+    {"Soft Glow", "Customizer", "Sky"},
+    {"After Hours", "DJTakeover", "Sky"},
+    {"Cotton Clouds", "GrabAPack", "Sky"},
+    {"Stormy Nights", "Heavy Rain", "Sky"},
+    {"Whiteout", "Heavy Snow", "Sky"},
+    {"Eclipse", "HyperBlitz", "Sky"},
+    {"Twilight", "July4Takeover", "Sky"},
+    {"Vanilla", "Normal", "Sky"},
+    {"Blue Horizon", "SeasonPassView", "Daytime Sky"},
+    {"Frostbite", "Snowy", "Sky"},
+    {"Suncream", "Spooky", "Halloween Sky"},
+    {"Autumn Mist", "Thanksgiving", "Clouded Sky"}
+}
+    local function restoreDefault()
+        if activeSky then
+            activeSky:Destroy()
+            activeSky = nil
+        end
+
+        for _, sky in ipairs(originalSkies) do
+            sky.Parent = lighting
+        end
+
+        table.clear(originalSkies)
+        status.Text = "Active: Default"
+    end
+
+    local function applyShader(preset)
+        local root = storage:FindFirstChild(
+            "DefaultLighting", true
+        )
+
+        local folder = root and root:FindFirstChild(preset[2])
+        local effects = folder and folder:FindFirstChild("Effects")
+        local template = effects and effects:FindFirstChild(preset[3])
+
+        if not template or not template:IsA("Sky") then
+            status.Text = "Unavailable: " .. preset[1]
+            return
+        end
+
+        local newSky = template:Clone()
+
+        restoreDefault()
+
+        for _, sky in ipairs(lighting:GetChildren()) do
+            if sky:IsA("Sky") then
+                table.insert(originalSkies, sky)
+                sky.Parent = nil
+            end
+        end
+
+        activeSky = newSky
+        activeSky.Parent = lighting
+
+        status.Text = "Active: " .. preset[1]
+    end
+
+    for _, preset in ipairs(presets) do
+        shaders:CreateButton({
+            Name = "Apply " .. preset[1],
+            Callback = function()
+                applyShader(preset)
+            end
+        })
+    end
+
+    shaders:CreateButton({
+        Name = "Restore Default",
+        Callback = restoreDefault
+    })
+
+    eA.ScreenGui.Destroying:Connect(restoreDefault)
+end
 
 local fv=eA:CreateTab("Misc")
 fv:CreateSection("Hub Controls")
