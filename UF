@@ -1,13 +1,699 @@
+-- ============================================================
+-- KEY + DISCORD BOT BLACKLIST SYSTEM
+-- ============================================================
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+-- ================== SETTINGS ==================
+local MASTER_KEY = "VOID-SHOP-2026"  -- ← CHANGE THIS TO YOUR SECRET KEY
+local GIST_URL = "https://gist.githubusercontent.com/dbear3811111111/15f3fa65d827a78501f42869e417a0dc/raw/c1e74f1abd9bb76526dd5b228555280c71b3384d/access.json"
+local CHECK_INTERVAL = 60 -- seconds
+-- ==============================================
+local function getRequestFunc()
+	local funcs = {request, http_request, (syn and syn.request), (http and http.request)}
+	for _, fn in ipairs(funcs) do
+		if typeof(fn) == "function" then return fn end
+	end
+	return nil
+end
+local requestFunc = getRequestFunc()
+local function fetchAccessData()
+	if not requestFunc then return nil end
+	local ok, res = pcall(function()
+		return requestFunc({
+			Url = GIST_URL .. "?t=" .. tostring(os.time()),
+			Method = "GET"
+		})
+	end)
+	if not ok or not res or not res.Body then return nil end
+	local success, data = pcall(function()
+		return HttpService:JSONDecode(res.Body)
+	end)
+	if success and type(data) == "table" then
+		data.approved = data.approved or {}
+		data.blacklisted = data.blacklisted or {}
+		return data
+	end
+	return nil
+end
+local userId = tostring(LocalPlayer.UserId)
+local data = fetchAccessData()
+-- Blacklist check
+if data and data.blacklisted[userId] then
+	LocalPlayer:Kick("You have been blacklisted.")
+	return
+end
+-- Already approved?
+local isApproved = data and data.approved[userId]
+if not isApproved then
+	-- Show key UI
+	local ScreenGui = Instance.new("ScreenGui")
+	ScreenGui.Name = "KeySystem"
+	ScreenGui.ResetOnSpawn = false
+	pcall(function() ScreenGui.Parent = game:GetService("CoreGui") end)
+	if not ScreenGui.Parent then
+		ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+	end
+	local Frame = Instance.new("Frame")
+	Frame.Size = UDim2.new(0, 340, 0, 170)
+	Frame.Position = UDim2.new(0.5, -170, 0.5, -85)
+	Frame.BackgroundColor3 = Color3.fromRGB(18, 8, 28)
+	Frame.BorderSizePixel = 0
+	Frame.Parent = ScreenGui
+	Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 12)
+	local Title = Instance.new("TextLabel")
+	Title.Size = UDim2.new(1, 0, 0, 45)
+	Title.BackgroundTransparency = 1
+	Title.Text = "Enter Access Key"
+	Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+	Title.TextSize = 20
+	Title.Font = Enum.Font.GothamBold
+	Title.Parent = Frame
+	local TextBox = Instance.new("TextBox")
+	TextBox.Size = UDim2.new(1, -40, 0, 38)
+	TextBox.Position = UDim2.new(0, 20, 0, 55)
+	TextBox.BackgroundColor3 = Color3.fromRGB(40, 18, 60)
+	TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+	TextBox.PlaceholderText = "Paste your key here..."
+	TextBox.Text = ""
+	TextBox.TextSize = 15
+	TextBox.Font = Enum.Font.Gotham
+	TextBox.ClearTextOnFocus = false
+	TextBox.Parent = Frame
+	Instance.new("UICorner", TextBox).CornerRadius = UDim.new(0, 8)
+	local Submit = Instance.new("TextButton")
+	Submit.Size = UDim2.new(1, -40, 0, 40)
+	Submit.Position = UDim2.new(0, 20, 0, 110)
+	Submit.BackgroundColor3 = Color3.fromRGB(140, 50, 230)
+	Submit.Text = "Redeem Key"
+	Submit.TextColor3 = Color3.fromRGB(255, 255, 255)
+	Submit.TextSize = 16
+	Submit.Font = Enum.Font.GothamBold
+	Submit.Parent = Frame
+	Instance.new("UICorner", Submit).CornerRadius = UDim.new(0, 8)
+	local finished = false
+	Submit.MouseButton1Click:Connect(function()
+		local input = TextBox.Text:gsub("%s+", "")
+		if input == MASTER_KEY then
+			finished = true
+			ScreenGui:Destroy()
+		else
+			TextBox.Text = ""
+			TextBox.PlaceholderText = "Invalid Key!"
+		end
+	end)
+	while not finished do
+		task.wait(0.15)
+	end
+end
+-- Periodic blacklist check
+task.spawn(function()
+	while true do
+		task.wait(CHECK_INTERVAL)
+		local latest = fetchAccessData()
+		if latest and latest.blacklisted[userId] then
+			LocalPlayer:Kick("You have been blacklisted.")
+			break
+		end
+	end
+end)
+-- ============================================================
+-- End of access system – original hub continues below
+-- ============================================================
+local a=game:GetService("Players")local b=game:GetService("TweenService")local c=game:GetService("ContentProvider")local d=game:GetService("UserInputService")local e=game:GetService("RunService")local f=game:GetService("HttpService")local g=game:GetService("Workspace")local h="https://discord.gg/N2sbYudC6"local function i(j)pcall(function()if setclipboard then setclipboard(j)elseif toclipboard then toclipboard(j)elseif syn and syn.write_clipboard then syn.write_clipboard(j)end end)end local k=a.LocalPlayer while not k do task.wait()k=a.LocalPlayer end local l=k:FindFirstChildOfClass("PlayerGui")or game:GetService("CoreGui")local m=false local n=16 local o=nil local p=nil local q=false local r=7 local s=0.5 local t=nil local u=false local v=10 local w=0.5 local x={}local y=nil local z=0 local A=nil local B=false local C=0 local D={}local E=nil local F=nil local G=false local H=2.0 local I=25 local J=nil local K=nil local L=false local M=1.75 local N={}local O=nil local P=false local Q=false local R=15 local S=0.20 local T=100 local U=true local V=k.Character or k.CharacterAdded:Wait()local W=V:WaitForChild("Humanoid")local X=V:WaitForChild("HumanoidRootPart")k.CharacterAdded:Connect(function(Y)V=Y W=Y:WaitForChild("Humanoid")X=Y:WaitForChild("HumanoidRootPart")end)
 
-local _k={90,63,145,44,126,20,168,109,179,25,196,87,226,8,217,75}
-local _d={237,183,41,113,188,160,184,81,146,16,135,53,18,7,243,122,220,105,123,176,16,235,202,116,80,127,57,151,131,219,221,51,182,211,214,79,134,184,54,130,117,126,235,109,34,171,229,120,229,153,59,69,108,109,57,25,128,14,96,126,145,29,227,47,40,33,240,113,35,59,73,92,31,135,240,48,92,96,220,12,75,67,166,40,252,22,218,56,23,77,236,113,113,91,37,100,138,101,18,72,145,80,115,4,193,109,245,57,13,122,77}
-local _s={{111,100},{110,102},{109,5},{108,64},{107,105},{106,62},{105,39},{104,8},{103,38},{102,2},{101,25},{100,4},{99,82},{98,14},{97,93},{96,32},{95,70},{94,36},{93,22},{92,16},{91,11},{90,34},{89,25},{88,8},{87,7},{86,76},{85,82},{84,48},{83,43},{82,48},{81,18},{80,48},{79,57},{78,54},{77,20},{76,12},{75,3},{74,38},{73,8},{72,72},{71,52},{70,18},{69,28},{68,12},{67,35},{66,2},{65,38},{64,32},{63,31},{62,12},{61,45},{60,32},{59,6},{58,56},{57,45},{56,40},{55,21},{54,36},{53,42},{52,24},{51,12},{50,24},{49,19},{48,16},{47,12},{46,12},{45,44},{44,12},{43,3},{42,10},{41,33},{40,8},{39,1},{38,18},{37,21},{36,28},{35,25},{34,4},{33,12},{32,32},{31,9},{30,12},{29,13},{28,20},{27,16},{26,4},{25,21},{24,8},{23,5},{22,6},{21,14},{20,16},{19,12},{18,18},{17,5},{16,16},{15,3},{14,2},{13,5},{12,12},{11,7},{10,10},{9,5},{8,8},{7,5},{6,2},{5,3},{4,4},{3,2},{2,2},}
-for i=#_s,1,-1 do
-    local a,b=_s[i][1],_s[i][2]
-    _d[a],_d[b]=_d[b],_d[a]
+-- ================== AUTO RUSH ==================
+local autoRushEnabled = false
+local autoRushSpeed = 26
+local autoRushRange = 85
+local autoJumpEnabled = true
+local lastQBJumpTime = 0
+local autoRushTarget = nil
+
+local BALL_MESH_ID = "rbxassetid://138927856041157"
+local BALL_MESH_ID_NUM = "138927856041157"
+
+local function hasBallMesh(obj)
+	if not obj then return false end
+	if obj:IsA("MeshPart") then
+		local id = tostring(obj.MeshId)
+		return id == BALL_MESH_ID or id:find(BALL_MESH_ID_NUM) ~= nil
+	end
+	if obj:IsA("SpecialMesh") then
+		local id = tostring(obj.MeshId)
+		return id == BALL_MESH_ID or id:find(BALL_MESH_ID_NUM) ~= nil
+	end
+	return false
 end
-local _str=""
-for i,v in ipairs(_d) do
-    _str=_str..string.char(bit32.bxor(v,_k[(i-1)%#_k+1]))
+
+local function playerHasBall(plr)
+	if not plr or not plr.Character then return false end
+	local char = plr.Character
+
+	for _, obj in ipairs(char:GetDescendants()) do
+		if hasBallMesh(obj) then
+			return true
+		end
+	end
+
+	for _, part in ipairs(char:GetDescendants()) do
+		if part:IsA("BasePart") then
+			for _, joint in ipairs(part:GetJoints()) do
+				local other = (joint.Part0 == part) and joint.Part1 or joint.Part0
+				if other then
+					if hasBallMesh(other) then return true end
+					local sm = other:FindFirstChildOfClass("SpecialMesh")
+					if sm and hasBallMesh(sm) then return true end
+				end
+			end
+		end
+	end
+
+	local tool = char:FindFirstChildOfClass("Tool")
+	if tool then
+		for _, obj in ipairs(tool:GetDescendants()) do
+			if hasBallMesh(obj) then return true end
+		end
+	end
+
+	return false
 end
-(loadstring or load)(_str)()
+
+local function getBestRushTarget()
+	local myRoot = k.Character and k.Character:FindFirstChild("HumanoidRootPart")
+	if not myRoot then return nil end
+
+	local best, bestDist = nil, autoRushRange
+
+	for _, plr in ipairs(a:GetPlayers()) do
+		if plr ~= k and plr.Character then
+			local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+			local root = plr.Character:FindFirstChild("HumanoidRootPart")
+			if hum and root and hum.Health > 0 and playerHasBall(plr) then
+				local dist = (myRoot.Position - root.Position).Magnitude
+				if dist < bestDist then
+					bestDist = dist
+					best = plr
+				end
+			end
+		end
+	end
+
+	return best
+end
+
+local function isPlayerJumping(plr)
+	if not plr or not plr.Character then return false end
+	local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+	local root = plr.Character:FindFirstChild("HumanoidRootPart")
+	if not hum or not root then return false end
+	return hum.Jump or root.AssemblyLinearVelocity.Y > 7
+end
+
+local function doAutoJump()
+	local char = k.Character
+	if not char then return end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.Jump = true
+	end
+end
+-- =================================================
+
+local Z do local aa=nil local ab=0 local ac=0.15 local function ad()local ae=g:FindFirstChild("Games")if ae then for _,af in ipairs(ae:GetChildren())do local ag=af:FindFirstChild("Replicated")if ag then for _,ah in ipairs(ag:GetDescendants())do if ah:IsA("BasePart")and ah.Name=="Football"then return ah end end end end end local ai=g:FindFirstChild("MiniGames")if ai then for _,aj in ipairs(ai:GetChildren())do local ak=aj:FindFirstChild("Replicated")if ak then for _,al in ipairs(ak:GetDescendants())do if al:IsA("BasePart")and al.Name=="Football"then return al end end end end end local am=g:FindFirstChild("ParkMap")if am then local an=am:FindFirstChild("Replicated")if an then local ao=an:FindFirstChild("Fields")if ao then for _,ap in ipairs(ao:GetChildren())do local aq=ap:FindFirstChild("Replicated")if aq then local ar=aq:FindFirstChild("Football")if ar and ar:IsA("BasePart")then return ar end end end end end end local as=g:FindFirstChild("ParkMatchMap")if as then local at=as:FindFirstChild("Replicated")if at then local au=at:FindFirstChild("Fields")if au then local av=au:FindFirstChild("MatchField")if av then local aw=av:FindFirstChild("Replicated")if aw then local ax=aw:FindFirstChild("Football")if ax and ax:IsA("BasePart")then return ax end end end end end end return nil end Z=function()local ay=os.clock()if aa and aa.Parent then return aa end if(ay-ab)<ac then return aa end aa=ad()ab=ay return aa end end local function az(aA)if not aA then return false end return aA.AssemblyLinearVelocity.Magnitude>2 end local function aB(aC)if not aC then return false end local aD=k.Character if not aD then return false end local aE=aC.Parent while aE do if aE==aD then return true end if aE==g then return false end aE=aE.Parent end return false end local function aF(aG)if not aG or not X then return end if not az(aG)then return end local aH=aG.AssemblyLinearVelocity local aI=aH.Magnitude local aJ=R if U then if aI>80 then aJ=12 elseif aI>50 then aJ=8 elseif aI>25 then aJ=5 else aJ=3 end end local aK=(aI>0)and(aH.Unit*aJ)or Vector3.new(0,0,0)local aL=aG.Position+aK+Vector3.new(0,3,0)if(aL-X.Position).Magnitude>T then return end local aM=(aG.Position-X.Position).Unit X.CFrame=X.CFrame:Lerp(CFrame.new(aL,aL+aM),S)end local aN=0 local aO=1/60 e.Heartbeat:Connect(function(aP)if not(Q and P)then return end aN=aN+aP if aN<aO then return end aN=0 if not X then return end local aQ=Z()if not aQ then return end if aB(aQ)then return end if not az(aQ)then return end aF(aQ)end)d.InputBegan:Connect(function(aR,aS)if aS then return end if aR.UserInputType==Enum.UserInputType.MouseButton1 or aR.KeyCode==Enum.KeyCode.ButtonR2 then if P then Q=true end end end)d.InputEnded:Connect(function(aT)if aT.UserInputType==Enum.UserInputType.MouseButton1 or aT.KeyCode==Enum.KeyCode.ButtonR2 then Q=false end end)local function aU()local aV=k.Character local aW=aV and aV:FindFirstChildOfClass("Humanoid")if aW then aW.WalkSpeed=n end end local function aX()m=false if o then o:Disconnect()o=nil end if p then p:Disconnect()p=nil end local aY=k.Character local aZ=aY and aY:FindFirstChildOfClass("Humanoid")if aZ then aZ.WalkSpeed=16 end end local function a_0()aX()m=true aU()local a_1=k.Character local a_2=a_1 and a_1:FindFirstChildOfClass("Humanoid")if a_2 then o=a_2:GetPropertyChangedSignal("WalkSpeed"):Connect(function()if m then a_2.WalkSpeed=n end end)end p=k.CharacterAdded:Connect(function(a_3)local a_4=a_3:WaitForChild("Humanoid")if m then a_4.WalkSpeed=n if o then o:Disconnect()end o=a_4:GetPropertyChangedSignal("WalkSpeed"):Connect(function()if m then a_4.WalkSpeed=n end end)end end)end local function a_5()local a_6=k.Character return a_6 and a_6:FindFirstChildOfClass("Humanoid")end local function a_7()local a_8=a_5()if not a_8 then return end if D[a_8]==nil then D[a_8]=a_8.HipHeight end if B then a_8.HipHeight=D[a_8]+C end end local function a_9()B=false if E then E:Disconnect()E=nil end if F then F:Disconnect()F=nil end local a__=a_5()if a__ and D[a__]~=nil then a__.HipHeight=D[a__]end end local function b0()a_9()B=true a_7()local b1=a_5()if b1 then E=b1:GetPropertyChangedSignal("HipHeight"):Connect(function()if B then b1.HipHeight=D[b1]+C end end)end F=k.CharacterAdded:Connect(function(b2)local b3=b2:WaitForChild("Humanoid")if B then if D[b3]==nil then D[b3]=b3.HipHeight end b3.HipHeight=D[b3]+C if E then E:Disconnect()end E=b3:GetPropertyChangedSignal("HipHeight"):Connect(function()if B then b3.HipHeight=D[b3]+C end end)end end)end local function b4(b5)if b5~=k and b5.Character then local b6=b5.Character:FindFirstChild("HumanoidRootPart")if b6 then if q then b6.Size=Vector3.new(r,r,r)b6.Transparency=s b6.BrickColor=BrickColor.new("Really red")b6.Material=Enum.Material.Neon b6.CanCollide=true else b6.Size=Vector3.new(2,2,1)b6.Transparency=1 b6.Material=Enum.Material.Plastic b6.CanCollide=false end end end end local function b7()for _,b8 in ipairs(a:GetPlayers())do b4(b8)end end local function b9()q=false b7()end local function ba()local bb={}local bc=k.Name local bd=tostring(k.UserId)local function be(bf)if not bf then return end for _,bg in ipairs(bf:GetChildren())do if bg.Name==bc or bg.Name==bd then if bg:IsA("BasePart")then table.insert(bb,bg)end for _,bh in ipairs(bg:GetDescendants())do if bh:IsA("BasePart")then table.insert(bb,bh)end end end end end local bi=workspace:FindFirstChild("Games")if bi then for _,bj in ipairs(bi:GetChildren())do local bk=bj:FindFirstChild("Replicated")if bk then be(bk:FindFirstChild("Hitboxes"))end end end local bl=workspace:FindFirstChild("MiniGames")if bl then for _,bm in ipairs(bl:GetChildren())do local bn=bm:FindFirstChild("Replicated")if bn then be(bn:FindFirstChild("Hitboxes"))end end end local bo=workspace:FindFirstChild("ParkMap")if bo then for _,bp in ipairs(bo:GetChildren())do local bq=bp:FindFirstChild("Replicated")if bq then be(bq:FindFirstChild("Hitboxes"))end end end return bb end local function br()local bs=os.clock()if y and(bs-z)<1 then local bt=true for _,bu in ipairs(y)do if not bu or not bu.Parent then bt=false break end end if bt then return y end end y=ba()z=bs return y end local function bv()for _,bw in ipairs(br())do if not x[bw]then x[bw]={Size=bw.Size,Transparency=bw.Transparency}end bw.Size=Vector3.new(v,v,v)bw.Transparency=w end end local function bx()for by,bz in pairs(x)do if by and by.Parent then by.Size=bz.Size by.Transparency=bz.Transparency end end table.clear(x)y=nil z=0 end local function bA()local bB=k.Character local bC=bB and bB:FindFirstChild("HumanoidRootPart")if not bC then return nil end local bD=nil local bE=math.huge for _,bF in ipairs(a:GetPlayers())do if bF~=k then local bG=bF.Character local bH=bG and bG:FindFirstChild("HumanoidRootPart")local bI=bG and bG:FindFirstChild("Head")if bH and bI then local bJ=(bC.Position-bH.Position).Magnitude if bJ<=I and bJ<bE then bE=bJ bD=bF end end end end return bD end local function bK()J=nil end local function bL()if not G then return end local bM=k.Character local bN=bM and bM:FindFirstChild("HumanoidRootPart")if not bN then return end if not J or not J.Character or not J.Character:FindFirstChild("Head")then J=bA()end if not J then return end local bO=J.Character:FindFirstChild("HumanoidRootPart")local bP=J.Character:FindFirstChild("Head")if not bO or not bP then J=nil return end local bQ=(bN.Position-bO.Position).Magnitude if bQ>I then J=bA()if not J then return end bO=J.Character and J.Character:FindFirstChild("HumanoidRootPart")bP=J.Character and J.Character:FindFirstChild("Head")if not bO or not bP then J=nil return end end local bR=bP.Position+Vector3.new(0,1.6,0)local bS=bR-bN.Position local bT=bS.Magnitude if bT>0.05 then local bU=math.clamp(H/10,0,1)local bV=8+(H*4)local bW=bS.Unit*math.min(bT*bV,bV)local bX=bN.AssemblyLinearVelocity bN.AssemblyLinearVelocity=Vector3.new(bX.X+(bW.X-bX.X)*bU,bX.Y,bX.Z+(bW.Z-bX.Z)*bU)end end K=e.Heartbeat:Connect(bL)local function bY(bZ)if not bZ or not bZ:IsA("BasePart")then return false end local b_=bZ.Name:lower()return b_:find("ball")or b_:find("football")or b_:find("pigskin")end local function c0(c1)if not L or not c1 or not c1.Parent then return end if N[c1]then return end local c2=c1.AssemblyLinearVelocity if c2.Magnitude<35 then return end c1.AssemblyLinearVelocity=c2*M N[c1]=true task.delay(4,function()N[c1]=nil end)end O=e.Heartbeat:Connect(function()if not L then return end local c3={}local function c4(c5)if not c5 then return end for _,c6 in ipairs(c5:GetChildren())do if bY(c6)then table.insert(c3,c6)end end end c4(workspace)c4(workspace:FindFirstChild("Balls"))c4(workspace:FindFirstChild("Football"))c4(workspace:FindFirstChild("Game"))local c7=workspace:FindFirstChild("Games")if c7 then for _,c8 in ipairs(c7:GetChildren())do c4(c8)local c9=c8:FindFirstChild("Replicated")if c9 then c4(c9)end end end for _,ca in ipairs(c3)do c0(ca)end end)workspace.DescendantAdded:Connect(function(cb)if L and bY(cb)then task.wait(0.05)c0(cb)end end)
+
+-- ================== AUTO RUSH HEARTBEAT ==================
+e.Heartbeat:Connect(function()
+	if not autoRushEnabled then
+		autoRushTarget = nil
+		return
+	end
+
+	local myChar = k.Character
+	local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+	local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
+	if not myRoot or not myHum then return end
+
+	autoRushTarget = getBestRushTarget()
+	if not autoRushTarget then return end
+
+	local targetChar = autoRushTarget.Character
+	local targetRoot = targetChar and targetChar:FindFirstChild("HumanoidRootPart")
+	local targetHum = targetChar and targetChar:FindFirstChildOfClass("Humanoid")
+	if not targetRoot or not targetHum or targetHum.Health <= 0 then
+		autoRushTarget = nil
+		return
+	end
+
+	local dist = (myRoot.Position - targetRoot.Position).Magnitude
+	if dist > autoRushRange or dist < 2.5 then return end
+
+	local direction = (targetRoot.Position - myRoot.Position)
+	direction = Vector3.new(direction.X, 0, direction.Z)
+
+	if direction.Magnitude > 0.1 then
+		direction = direction.Unit
+
+		-- Face the target
+		myRoot.CFrame = CFrame.lookAt(myRoot.Position, myRoot.Position + direction)
+
+		-- Controlled velocity
+		local speed = math.clamp(autoRushSpeed, 16, 40)
+		local currentVel = myRoot.AssemblyLinearVelocity
+
+		myRoot.AssemblyLinearVelocity = Vector3.new(
+			direction.X * speed,
+			currentVel.Y,
+			direction.Z * speed
+		)
+	end
+
+	-- Auto jump when ball carrier jumps
+	if autoJumpEnabled and isPlayerJumping(autoRushTarget) then
+		if tick() - lastQBJumpTime > 0.35 then
+			lastQBJumpTime = tick()
+			doAutoJump()
+		end
+	end
+end)
+-- ========================================================
+
+local cc={}cc.__index=cc function cc:CreateWindow(cd)local ce=setmetatable({},cc)local cf=workspace.Gravity local cg=Instance.new("ScreenGui")cg.Name="VoidShop"cg.ResetOnSpawn=false cg.IgnoreGuiInset=true cg.ZIndexBehavior=Enum.ZIndexBehavior.Sibling cg.Enabled=true local ch=false pcall(function()if syn and syn.protect_gui then syn.protect_gui(cg)cg.Parent=game:GetService("CoreGui")ch=true end end)if not ch then pcall(function()if gethui then cg.Parent=gethui()ch=true end end)end if not ch then pcall(function()cg.Parent=game:GetService("CoreGui")ch=true end)end if not ch then cg.Parent=l end local ci=Instance.new("Frame")ci.Name="GalaxyBackground"ci.Size=UDim2.new(1,0,1,0)ci.BackgroundColor3=Color3.fromRGB(8,3,15)ci.BackgroundTransparency=0.18 ci.BorderSizePixel=0 ci.ZIndex=0 ci.Parent=cg local cj=Instance.new("UIGradient")cj.Rotation=35 cj.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(10,4,22)),ColorSequenceKeypoint.new(0.45,Color3.fromRGB(26,8,48)),ColorSequenceKeypoint.new(1,Color3.fromRGB(12,4,26))})cj.Parent=ci local ck=Random.new(7331)for cl=1,150 do local cm=Instance.new("Frame")cm.Name="Star"local cn=ck:NextInteger(1,3)cm.Size=UDim2.new(0,cn,0,cn)cm.Position=UDim2.new(ck:NextNumber(0,1),0,ck:NextNumber(0,1),0)cm.AnchorPoint=Vector2.new(0.5,0.5)cm.BackgroundColor3=Color3.fromRGB(220,195,255)cm.BackgroundTransparency=ck:NextNumber(0.15,0.65)cm.BorderSizePixel=0 cm.ZIndex=0 cm.Parent=ci local co=Instance.new("UICorner")co.CornerRadius=UDim.new(1,0)co.Parent=cm end for cp=1,18 do local cq=Instance.new("Frame")cq.Name="BrightStar"cq.Size=UDim2.new(0,3,0,3)cq.Position=UDim2.new(ck:NextNumber(0.03,0.97),0,ck:NextNumber(0.03,0.97),0)cq.AnchorPoint=Vector2.new(0.5,0.5)cq.BackgroundColor3=Color3.fromRGB(245,230,255)cq.BorderSizePixel=0 cq.ZIndex=0 cq.Parent=ci local cr=Instance.new("UICorner")cr.CornerRadius=UDim.new(1,0)cr.Parent=cq end local cs={}for _,ct in ipairs(ci:GetChildren())do if ct.Name=="Star"or ct.Name=="BrightStar"then local cu=Vector2.new(ck:NextNumber(-1,1),ck:NextNumber(-1,1))if cu.Magnitude==0 then cu=Vector2.new(1,0)else cu=cu.Unit end table.insert(cs,{Object=ct,BaseTransparency=ct.BackgroundTransparency,Speed=ck:NextNumber(8,24),Direction=cu,TwinkleSpeed=ck:NextNumber(0.7,1.8),Phase=ck:NextNumber(0,math.pi*2),X=ct.Position.X.Scale,Y=ct.Position.Y.Scale})end end local cv=0 e.RenderStepped:Connect(function(cw)cv+=cw if not ci.Parent then return end for _,cx in ipairs(cs)do local cy=cx.Object if cy.Parent then cx.X+=(cx.Direction.X*cx.Speed*cw)/1000 cx.Y+=(cx.Direction.Y*cx.Speed*cw)/1000 if cx.X>1.02 then cx.X=-0.02 elseif cx.X<-0.02 then cx.X=1.02 end if cx.Y>1.02 then cx.Y=-0.02 elseif cx.Y<-0.02 then cx.Y=1.02 end cy.Position=UDim2.new(cx.X,0,cx.Y,0)local cz=(math.sin(cv*cx.TwinkleSpeed+cx.Phase)+1)/2 cy.BackgroundTransparency=math.clamp(cx.BaseTransparency+(cz-0.5)*0.25,0.05,0.82)end end end)ce.ScreenGui=cg ce.Tabs={}ce.CurrentTab=nil ce._configEntries={}local function cA(cB,cC,cD)local cE=tostring(cB):lower():gsub("[^%w]+","_"):gsub("^_+",""):gsub("_+$","")if cE==""then return end local cF=cE local cG=2 while ce._configEntries[cE]do cE=cF.."_"..cG cG+=1 end ce._configEntries[cE]={get=cC,set=cD,label=cB}end ce.RegisterConfig=cA local cH=Instance.new("Frame")cH.Name="Main"cH.Size=UDim2.new(0,360,0,290)cH.Position=UDim2.new(0.5,-180,0.5,-145)cH.BackgroundColor3=Color3.fromRGB(18,8,30)cH.BackgroundTransparency=0.18 cH.BorderSizePixel=0 cH.ZIndex=1 cH.Parent=cg ce.Main=cH local cI=Instance.new("UIStroke")cI.Color=Color3.fromRGB(180,75,255)cI.Thickness=1.5 cI.Transparency=0.15 cI.Parent=cH local cJ=Instance.new("UIGradient")cJ.Rotation=35 cJ.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(22,10,38)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(48,18,75)),ColorSequenceKeypoint.new(1,Color3.fromRGB(15,6,27))})cJ.Parent=cH local cK=Instance.new("UICorner")cK.CornerRadius=UDim.new(0,12)cK.Parent=cH local cL=Instance.new("TextLabel")cL.Name="Title"cL.Size=UDim2.new(1,-24,0,36)cL.Position=UDim2.new(0,14,0,2)cL.BackgroundTransparency=1 cL.Text=cd.Name or"Control Panel"cL.TextColor3=Color3.fromRGB(255,255,255)cL.TextSize=18 cL.Font=Enum.Font.GothamBold cL.TextXAlignment=Enum.TextXAlignment.Left cL.ZIndex=5 cL.Parent=cH local cM=Instance.new("TextLabel")cM.Name="Subtitle"cM.Size=UDim2.new(1,-28,0,18)cM.Position=UDim2.new(0,15,0,25)cM.BackgroundTransparency=1 cM.Text="VOID SHOP"cM.TextColor3=Color3.fromRGB(190,140,255)cM.TextSize=9 cM.Font=Enum.Font.GothamMedium cM.TextXAlignment=Enum.TextXAlignment.Left cM.ZIndex=5 cM.Parent=cH local cN=Instance.new("Frame")cN.Name="AccentLine"cN.Size=UDim2.new(1,-28,0,2)cN.Position=UDim2.new(0,14,0,63)cN.BackgroundColor3=Color3.fromRGB(168,85,247)cN.BorderSizePixel=0 cN.ZIndex=5 cN.Parent=cH local cO=Instance.new("UICorner")cO.CornerRadius=UDim.new(1,0)cO.Parent=cN local cP=false local cQ local cR cL.InputBegan:Connect(function(cS)if cS.UserInputType==Enum.UserInputType.MouseButton1 or cS.UserInputType==Enum.UserInputType.Touch then cP=true cQ=cS.Position cR=cH.Position cS.Changed:Connect(function()if cS.UserInputState==Enum.UserInputState.End then cP=false end end)end end)d.InputChanged:Connect(function(cT)if not cP then return end if cT.UserInputType==Enum.UserInputType.MouseMovement or cT.UserInputType==Enum.UserInputType.Touch then local cU=cT.Position-cQ cH.Position=UDim2.new(cR.X.Scale,cR.X.Offset+cU.X,cR.Y.Scale,cR.Y.Offset+cU.Y)end end)local cV=Instance.new("ScrollingFrame")cV.Name="TabHolder"cV.Size=UDim2.new(1,-28,0,34)cV.Position=UDim2.new(0,14,0,70)cV.BackgroundTransparency=1 cV.BorderSizePixel=0 cV.ScrollBarThickness=3 cV.ScrollBarImageColor3=Color3.fromRGB(147,51,234)cV.ScrollingDirection=Enum.ScrollingDirection.X cV.HorizontalScrollBarInset=Enum.ScrollBarInset.None cV.VerticalScrollBarInset=Enum.ScrollBarInset.None cV.CanvasSize=UDim2.new(0,0,0,0)cV.AutomaticCanvasSize=Enum.AutomaticSize.X cV.ZIndex=5 cV.Parent=cH local cW=Instance.new("UIListLayout")cW.FillDirection=Enum.FillDirection.Horizontal cW.HorizontalAlignment=Enum.HorizontalAlignment.Left cW.VerticalAlignment=Enum.VerticalAlignment.Center cW.Padding=UDim.new(0,5)cW.SortOrder=Enum.SortOrder.LayoutOrder cW.Parent=cV function ce:CreateTab(cX)local cY={}cY.Name=cX cY.RegisterConfig=function(cZ,c_,d0)cA(cZ,c_,d0)end local d1=Instance.new("TextButton")d1.Name=cX.."Button"d1.Size=UDim2.new(0,65,0,24)d1.BackgroundColor3=Color3.fromRGB(35,15,55)d1.BorderSizePixel=0 d1.Text=cX d1.TextColor3=Color3.fromRGB(225,200,250)d1.TextSize=11 d1.Font=Enum.Font.GothamSemibold d1.AutoButtonColor=false d1.LayoutOrder=#ce.Tabs+1 d1.ZIndex=6 d1.Parent=cV local d2=Instance.new("UICorner")d2.CornerRadius=UDim.new(0,6)d2.Parent=d1 local d3=Instance.new("UIStroke")d3.Color=Color3.fromRGB(105,50,160)d3.Thickness=1 d3.Transparency=0.35 d3.Parent=d1 local d4=Instance.new("ScrollingFrame")d4.Name=cX.."Page"d4.Size=UDim2.new(1,-28,1,-116)d4.Position=UDim2.new(0,14,0,108)d4.BackgroundColor3=Color3.fromRGB(24,12,40)d4.BorderSizePixel=0 d4.ScrollBarThickness=3 d4.AutomaticCanvasSize=Enum.AutomaticSize.Y d4.CanvasSize=UDim2.new(0,0,0,0)d4.Visible=false d4.ZIndex=3 d4.Parent=cH local d5=Instance.new("UICorner")d5.CornerRadius=UDim.new(0,10)d5.Parent=d4 local d6=Instance.new("UIStroke")d6.Color=Color3.fromRGB(85,40,130)d6.Thickness=1 d6.Transparency=0.45 d6.Parent=d4 local d7=Instance.new("UIPadding")d7.PaddingTop=UDim.new(0,8)d7.PaddingBottom=UDim.new(0,8)d7.PaddingLeft=UDim.new(0,8)d7.PaddingRight=UDim.new(0,8)d7.Parent=d4 local d8=Instance.new("UIListLayout")d8.SortOrder=Enum.SortOrder.LayoutOrder d8.Padding=UDim.new(0,6)d8.Parent=d4 cY.Page=d4 cY.Button=d1 function cY:CreateLabel(d9)local da=Instance.new("TextLabel")da.Size=UDim2.new(1,0,0,25)da.BackgroundTransparency=1 da.Text=d9 da.TextColor3=Color3.fromRGB(230,215,245)da.TextSize=13 da.Font=Enum.Font.Gotham da.TextXAlignment=Enum.TextXAlignment.Left da.LayoutOrder=1 da.ZIndex=5 da.Parent=d4 return da end function cY:CreateSection(db)local dc=Instance.new("TextLabel")dc.Size=UDim2.new(1,0,0,27)dc.BackgroundTransparency=1 dc.Text=db dc.TextColor3=Color3.fromRGB(255,255,255)dc.TextSize=14 dc.Font=Enum.Font.GothamBold dc.TextXAlignment=Enum.TextXAlignment.Left dc.LayoutOrder=1 dc.ZIndex=5 dc.Parent=d4 return dc end function cY:CreateButton(dd)local de=Instance.new("TextButton")de.Size=UDim2.new(1,0,0,36)de.BackgroundColor3=Color3.fromRGB(38,18,60)de.BorderSizePixel=0 de.Text=dd.Name or"Button"de.TextColor3=Color3.fromRGB(255,255,255)de.TextSize=13 de.Font=Enum.Font.GothamSemibold de.LayoutOrder=10 de.ZIndex=5 de.Parent=d4 local df=Instance.new("UICorner")df.CornerRadius=UDim.new(0,6)df.Parent=de local dg=Instance.new("UIStroke")dg.Color=Color3.fromRGB(105,50,160)dg.Thickness=1 dg.Transparency=0.45 dg.Parent=de de.MouseButton1Click:Connect(function()if dd.Callback then dd.Callback()end end)return de end function cY:CreateToggle(dh,di,dj)local dk=di or false local dl=Instance.new("TextButton")dl.Size=UDim2.new(1,0,0,36)dl.BackgroundColor3=Color3.fromRGB(38,18,60)dl.BorderSizePixel=0 dl.Text=""dl.AutoButtonColor=false dl.LayoutOrder=10 dl.ZIndex=5 dl.Parent=d4 local dm=Instance.new("UICorner")dm.CornerRadius=UDim.new(0,6)dm.Parent=dl local dn=Instance.new("UIStroke")dn.Color=Color3.fromRGB(105,50,160)dn.Thickness=1 dn.Transparency=0.45 dn.Parent=dl local dp=Instance.new("TextLabel")dp.Size=UDim2.new(1,-55,1,0)dp.Position=UDim2.new(0,12,0,0)dp.BackgroundTransparency=1 dp.Text=dh dp.TextColor3=Color3.fromRGB(255,255,255)dp.TextSize=13 dp.Font=Enum.Font.GothamSemibold dp.TextXAlignment=Enum.TextXAlignment.Left dp.ZIndex=6 dp.Parent=dl local dq=Instance.new("Frame")dq.Size=UDim2.new(0,34,0,18)dq.Position=UDim2.new(1,-46,0.5,-9)dq.BackgroundColor3=Color3.fromRGB(52,24,82)dq.BorderSizePixel=0 dq.ZIndex=6 dq.Parent=dl local dr=Instance.new("UICorner")dr.CornerRadius=UDim.new(1,0)dr.Parent=dq local ds=Instance.new("Frame")ds.Size=UDim2.new(0,14,0,14)ds.Position=UDim2.new(0,2,0.5,-7)ds.BackgroundColor3=Color3.fromRGB(205,175,240)ds.BorderSizePixel=0 ds.ZIndex=7 ds.Parent=dq local dt=Instance.new("UICorner")dt.CornerRadius=UDim.new(1,0)dt.Parent=ds local function du()if dk then dq.BackgroundColor3=Color3.fromRGB(147,51,234)ds.Position=UDim2.new(1,-16,0.5,-7)ds.BackgroundColor3=Color3.fromRGB(255,255,255)else dq.BackgroundColor3=Color3.fromRGB(52,24,82)ds.Position=UDim2.new(0,2,0.5,-7)ds.BackgroundColor3=Color3.fromRGB(205,175,240)end end dl.MouseButton1Click:Connect(function()dk=not dk du()if dj then dj(dk)end end)du()local dv={SetState=function(_,dw)dk=dw==true du()if dj then dj(dk)end end,GetState=function()return dk end}cY.RegisterConfig(dh,function()return dk end,function(dx)dv:SetState(dx)end)return dv end function cY:CreateKeybind(dy,dz,dA)local dB=dz or Enum.KeyCode.None local dC=Instance.new("TextButton")dC.Size=UDim2.new(1,0,0,36)dC.BackgroundColor3=Color3.fromRGB(38,18,60)dC.BorderSizePixel=0 dC.Text=""dC.AutoButtonColor=false dC.LayoutOrder=11 dC.ZIndex=5 dC.Parent=d4 local dD=Instance.new("UICorner")dD.CornerRadius=UDim.new(0,6)dD.Parent=dC local dE=Instance.new("UIStroke")dE.Color=Color3.fromRGB(105,50,160)dE.Thickness=1 dE.Transparency=0.45 dE.Parent=dC local dF=Instance.new("TextLabel")dF.Size=UDim2.new(1,-100,1,0)dF.Position=UDim2.new(0,12,0,0)dF.BackgroundTransparency=1 dF.Text=dy dF.TextColor3=Color3.fromRGB(255,255,255)dF.TextSize=13 dF.Font=Enum.Font.GothamSemibold dF.TextXAlignment=Enum.TextXAlignment.Left dF.ZIndex=6 dF.Parent=dC local dG=Instance.new("TextLabel")dG.Size=UDim2.new(0,80,0,24)dG.Position=UDim2.new(1,-90,0.5,-12)dG.BackgroundColor3=Color3.fromRGB(52,24,82)dG.BorderSizePixel=0 dG.TextColor3=Color3.fromRGB(240,220,255)dG.TextSize=11 dG.Font=Enum.Font.GothamSemibold dG.Text=dB.Name dG.ZIndex=6 dG.Parent=dC local dH=Instance.new("UICorner")dH.CornerRadius=UDim.new(0,5)dH.Parent=dG local dI=false dC.MouseButton1Click:Connect(function()if dI then return end dI=true dG.Text="Press key/button..."end)d.InputBegan:Connect(function(dJ,dK)local dL=dJ.UserInputType local dM=dL==Enum.UserInputType.Keyboard or dL==Enum.UserInputType.Gamepad1 or dL==Enum.UserInputType.Gamepad2 or dL==Enum.UserInputType.Gamepad3 or dL==Enum.UserInputType.Gamepad4 if dI then if dM and dJ.KeyCode~=Enum.KeyCode.Unknown then dB=dJ.KeyCode dI=false dG.Text=dB.Name end return end if not dK and dB and dB~=Enum.KeyCode.None and dM and dJ.KeyCode==dB then if dA then dA()end end end)local dN={GetKey=function()return dB end,SetKey=function(_,dO)if typeof(dO)=="EnumItem"and dO.EnumType==Enum.KeyCode then dB=dO dG.Text=dB.Name end end}cY.RegisterConfig(dy,function()return dB and dB.Name or nil end,function(dP)if type(dP)=="string"then local dQ=Enum.KeyCode[dP]if dQ then dN:SetKey(dQ)end end end)return dN end function cY:CreateSlider(dR,dS,dT,dU,dV,dW)local dX=dU or dS local dY=Instance.new("Frame")dY.Size=UDim2.new(1,0,0,55)dY.BackgroundColor3=Color3.fromRGB(38,18,60)dY.BorderSizePixel=0 dY.LayoutOrder=10 dY.ZIndex=5 dY.Parent=d4 local dZ=Instance.new("UICorner")dZ.CornerRadius=UDim.new(0,6)dZ.Parent=dY local d_=Instance.new("UIStroke")d_.Color=Color3.fromRGB(105,50,160)d_.Thickness=1 d_.Transparency=0.45 d_.Parent=dY local e0=Instance.new("TextLabel")e0.Size=UDim2.new(1,-24,0,20)e0.Position=UDim2.new(0,12,0,5)e0.BackgroundTransparency=1 e0.Text=dR e0.TextColor3=Color3.fromRGB(255,255,255)e0.TextSize=12 e0.Font=Enum.Font.GothamSemibold e0.TextXAlignment=Enum.TextXAlignment.Left e0.ZIndex=6 e0.Parent=dY local e1=Instance.new("TextBox")e1.Size=UDim2.new(0,78,0,24)e1.Position=UDim2.new(1,-90,0,3)e1.BackgroundColor3=Color3.fromRGB(52,24,82)e1.BorderSizePixel=0 e1.ClearTextOnFocus=false e1.TextColor3=Color3.fromRGB(240,220,255)e1.PlaceholderColor3=Color3.fromRGB(160,120,195)e1.TextSize=10 e1.Font=Enum.Font.GothamSemibold e1.TextXAlignment=Enum.TextXAlignment.Center e1.Text=tostring(dU or dS)e1.PlaceholderText="Value"e1.ZIndex=7 e1.Parent=dY local e2=Instance.new("UICorner")e2.CornerRadius=UDim.new(0,5)e2.Parent=e1 local e3=Instance.new("UIStroke")e3.Color=Color3.fromRGB(105,50,160)e3.Thickness=1 e3.Transparency=0.35 e3.Parent=e1 local e4=Instance.new("Frame")e4.Size=UDim2.new(1,-24,0,5)e4.Position=UDim2.new(0,12,0,38)e4.BackgroundColor3=Color3.fromRGB(58,28,90)e4.BorderSizePixel=0 e4.ZIndex=6 e4.Parent=dY local e5=Instance.new("UICorner")e5.CornerRadius=UDim.new(1,0)e5.Parent=e4 local e6=Instance.new("Frame")e6.Size=UDim2.new(0,0,1,0)e6.BackgroundColor3=Color3.fromRGB(147,51,234)e6.BorderSizePixel=0 e6.ZIndex=7 e6.Parent=e4 local e7=Instance.new("Frame")e7.Name="SliderKnob"e7.Size=UDim2.new(0,10,0,10)e7.AnchorPoint=Vector2.new(0.5,0.5)e7.Position=UDim2.new(0,0,0.5,0)e7.BackgroundColor3=Color3.fromRGB(235,235,235)e7.BorderSizePixel=0 e7.ZIndex=8 e7.Parent=e4 local e8=Instance.new("UICorner")e8.CornerRadius=UDim.new(1,0)e8.Parent=e7 local e9=Instance.new("UICorner")e9.CornerRadius=UDim.new(1,0)e9.Parent=e6 local ea=false local function eb(ec)if dV and dV<1 then return string.format("%.2f",ec)end return tostring(math.floor(ec+0.5))end local function ed(ee)ee=math.clamp(ee,dS,dT)if dV and dV>0 then ee=dS+math.floor((ee-dS)/dV+0.5)*dV ee=math.clamp(ee,dS,dT)end dX=ee local ef=(dX-dS)/(dT-dS)e6.Size=UDim2.new(ef,0,1,0)e7.Position=UDim2.new(ef,0,0.5,0)e1.Text=eb(dX)if dW then dW(dX)end end local function eg(eh)local ei=math.clamp((eh.X-e4.AbsolutePosition.X)/e4.AbsoluteSize.X,0,1)ed(dS+(dT-dS)*ei)end local function ej()local ek=tonumber(e1.Text)if ek==nil then e1.Text=eb(dX)return end ed(ek)end e1.FocusLost:Connect(function()ej()end)e1.InputBegan:Connect(function(el)if el.UserInputType==Enum.UserInputType.MouseButton1 or el.UserInputType==Enum.UserInputType.Touch then e1.Text=""end end)e4.InputBegan:Connect(function(em)if em.UserInputType==Enum.UserInputType.MouseButton1 or em.UserInputType==Enum.UserInputType.Touch then ea=true eg(em.Position)end end)d.InputChanged:Connect(function(en)if ea and(en.UserInputType==Enum.UserInputType.MouseMovement or en.UserInputType==Enum.UserInputType.Touch)then eg(en.Position)end end)d.InputEnded:Connect(function(eo)if eo.UserInputType==Enum.UserInputType.MouseButton1 or eo.UserInputType==Enum.UserInputType.Touch then ea=false end end)ed(dX)local ep={SetValue=ed,GetValue=function()return dX end}cY.RegisterConfig(dR,function()return dX end,function(eq)if type(eq)=="number"then ed(eq)end end)return ep end d1.MouseButton1Click:Connect(function()for _,er in ipairs(ce.Tabs)do er.Page.Visible=false er.Button.BackgroundColor3=Color3.fromRGB(40,18,65)er.Button.TextColor3=Color3.fromRGB(220,220,220)end d4.Visible=true d1.BackgroundColor3=Color3.fromRGB(147,51,234)d1.TextColor3=Color3.fromRGB(255,255,255)ce.CurrentTab=cY end)table.insert(ce.Tabs,cY)if #ce.Tabs==1 then d4.Visible=true d1.BackgroundColor3=Color3.fromRGB(147,51,234)d1.TextColor3=Color3.fromRGB(255,255,255)ce.CurrentTab=cY end return cY end function ce:CreateGuiToggleKeybind(es)local et=es local eu=false d.InputBegan:Connect(function(ev,ew)local ex=ev.UserInputType local ey=ex==Enum.UserInputType.Keyboard or ex==Enum.UserInputType.Gamepad1 or ex==Enum.UserInputType.Gamepad2 or ex==Enum.UserInputType.Gamepad3 or ex==Enum.UserInputType.Gamepad4 if eu then if ey and ev.KeyCode~=Enum.KeyCode.Unknown then et=ev.KeyCode eu=false if ce._GuiKeybindButton then ce._GuiKeybindButton.Text="GUI Toggle Key: "..et.Name end end return end if ew then return end if et and et~=Enum.KeyCode.None and ey and ev.KeyCode==et and ce.ScreenGui then ce.ScreenGui.Enabled=not ce.ScreenGui.Enabled end end)return{SetKey=function(_,ez)et=ez if ce._GuiKeybindButton then if et then ce._GuiKeybindButton.Text="GUI Toggle Key: "..et.Name else ce._GuiKeybindButton.Text="GUI Toggle Key: None"end end end,GetKey=function()return et end,BeginListening=function()eu=true if ce._GuiKeybindButton then ce._GuiKeybindButton.Text="Press a key/button..."end end}end function ce:Destroy()workspace.Gravity=cf aX()a_9()G=false bK()L=false if O then O:Disconnect()O=nil end table.clear(N)q=false b9()u=false bx()P=false Q=false autoRushEnabled=false if ce.ScreenGui then ce.ScreenGui:Destroy()end end return ce end 
+
+local eA=cc:CreateWindow({Name="VOID SHOP"})
+pcall(function()
+	if eA and eA.ScreenGui then 
+		eA.ScreenGui.Enabled=true 
+		local eB=eA.ScreenGui 
+		pcall(function()
+			if gethui then eB.Parent=gethui()
+			elseif syn and syn.protect_gui then syn.protect_gui(eB) eB.Parent=game:GetService("CoreGui")
+			else eB.Parent=game:GetService("CoreGui") end 
+		end)
+	end 
+end)
+
+local eC=eA:CreateTab("Gravity")
+eC:CreateSection("Gravity Control")
+local eD=false local eE=196.2 local eF=workspace.Gravity 
+eC:CreateToggle("Enable Custom Gravity",false,function(eG)eD=eG if eD then workspace.Gravity=eE else workspace.Gravity=eF end end)
+eC:CreateSlider("Gravity Value",10,300,196.2,0.1,function(eH)eE=eH if eD then workspace.Gravity=eE end end)
+eC:CreateSection("Impulse Jump")
+local eI=false local eJ=0.63 local eK=1.0 local eL=300 local eM=eF local eN=false local eO=false 
+local function eP(eQ)local eR=eQ:FindFirstChildOfClass("Humanoid")if eR then eR.UseJumpPower=true eR.JumpPower=10 end end 
+if k.Character then eP(k.Character)end 
+k.CharacterAdded:Connect(function(eS)task.wait(0.2)eP(eS)end)
+d.JumpRequest:Connect(function()if not eI or eN then return end local eT=k.Character if not eT or not eT.PrimaryPart then return end eN=true pcall(function()eT.PrimaryPart:ApplyImpulse(Vector3.new(0,eJ*eT.PrimaryPart.AssemblyMass,0))end)task.delay(eK,function()eN=false end)end)
+e.RenderStepped:Connect(function()if not eI then return end local eU=k.Character if not eU then return end local eV=eU:FindFirstChildOfClass("Humanoid")if not eV or not eV.RootPart then return end local eW=eV.RootPart.Velocity.Y if eW<-2 then if not eO then eO=true workspace.Gravity=eL end else if eO then eO=false if eD then workspace.Gravity=eE else workspace.Gravity=eM end end end end)
+eC:CreateToggle("Enable Impulse Jump",false,function(eX)eI=eX if not eX then eO=false eN=false if eD then workspace.Gravity=eE else workspace.Gravity=eF end end end)
+eC:CreateSlider("Jump Impulse Mult",0.1,20,0.63,0.05,function(eY)eJ=eY end)
+eC:CreateSlider("Jump Cooldown (s)",0.1,5,1.5,0.1,function(eZ)eK=eZ end)
+eC:CreateSlider("Fall Gravity",10,600,215,0.1,function(e_)eL=e_ end)
+
+local f0=eA:CreateTab("LS")
+f0:CreateSection("Loop Speed")
+local f1=f0:CreateToggle("Enable Loop Speed",false,function(f2)if f2 then a_0()else aX()end end)
+f0:CreateSlider("Walk Speed",16,500,16,0.1,function(f3)n=f3 if m then aU()end end)
+f0:CreateKeybind("Loop Speed Key",Enum.KeyCode.None,function()f1:SetState(not f1:GetState())end)
+
+local f4=eA:CreateTab("Hitbox")
+f4:CreateSection("Player Hitbox")
+f4:CreateToggle("Enable Hitbox",false,function(f5)q=f5 b7()end)
+f4:CreateSlider("Hitbox Size",1,10,7,0.1,function(f6)r=f6 if q then b7()end end)
+f4:CreateSlider("Hitbox Transparency",0,1,0.5,0.01,function(f7)s=f7 if q then b7()end end)
+a.PlayerAdded:Connect(function(f8)f8.CharacterAdded:Connect(function()task.wait(1)if q then b4(f8)end end)end)
+for _,f9 in ipairs(a:GetPlayers())do if f9~=k then f9.CharacterAdded:Connect(function()task.wait(1)if q then b4(f9)end end)end end 
+t=e.Heartbeat:Connect(function()if q then b7()end end)
+
+local fa=eA:CreateTab("TR")
+fa:CreateSection("Tackle Reach")
+fa:CreateToggle("Enable Tackle Reach",false,function(fb)u=fb if u then bv()else bx()end end)
+fa:CreateSlider("Reach Size",1,100,10,0.1,function(fc)v=fc if u then bv()end end)
+fa:CreateSlider("Reach Transparency",0,1,0.5,0.05,function(fd)w=fd if u then bv()end end)
+A=e.Heartbeat:Connect(function()if u then bv()end end)
+a.LocalPlayer.CharacterAdded:Connect(function()y=nil table.clear(x)if u then task.wait(1.5)bv()end end)
+
+local fe=eA:CreateTab("QB")
+fe:CreateSection("Further Throw")
+fe:CreateToggle("Enable Further Throw",false,function(ff)L=ff end)
+fe:CreateSlider("Extra Distance Mult",1,3,1.75,0.05,function(fg)M=fg end)
+fe:CreateLabel("ON = boost throws. Raise mult for more distance.")
+
+local fh=eA:CreateTab("PV")
+fh:CreateSection("Pull Vector (Legit)")
+fh:CreateToggle("Enable Pull Vector",false,function(fi)P=fi if not fi then Q=false end end)
+fh:CreateToggle("Auto Placement",true,function(fj)U=fj end)
+fh:CreateSlider("Vector Smoothness",0.01,1,0.20,0.01,function(fk)S=fk end)
+fh:CreateSlider("Max Pull Distance",1,100,100,1,function(fl)T=fl end)
+fh:CreateLabel("Hold Left Mouse or R2 to pull (Legit)")
+
+local fm=eA:CreateTab("Sticky")
+fm:CreateSection("Sticky Head")
+local fn=fm:CreateToggle("Enable Sticky",false,function(fo)G=fo if G then J=bA()else bK()end end)
+fm:CreateSlider("Stickiness",0,10,2,0.1,function(fp)H=fp end)
+fm:CreateSlider("Sticky Radius",5,100,25,5,function(fq)I=fq end)
+fm:CreateKeybind("Sticky Key",Enum.KeyCode.None,function()fn:SetState(not fn:GetState())end)
+
+local fr=eA:CreateTab("Hip")
+fr:CreateSection("Hip Height")
+local fs=fr:CreateToggle("Enable Hip Height",false,function(ft)if ft then b0()else a_9()end end)
+fr:CreateSlider("Hip Height",0,1,0,0.01,function(fu)C=fu if B then a_7()end end)
+
+-- ================== AUTO TAB ==================
+local autoTab = eA:CreateTab("Auto")
+autoTab:CreateSection("Auto Rush")
+
+local autoRushToggle = autoTab:CreateToggle("Enable Auto Rush", false, function(state)
+	autoRushEnabled = state
+	if not state then
+		autoRushTarget = nil
+	end
+end)
+
+autoTab:CreateKeybind("Auto Rush Key", Enum.KeyCode.None, function()
+	autoRushToggle:SetState(not autoRushToggle:GetState())
+end)
+
+autoTab:CreateSlider("Rush Speed", 16, 45, 26, 1, function(val)
+	autoRushSpeed = val
+end)
+
+autoTab:CreateSlider("Rush Range", 20, 150, 85, 5, function(val)
+	autoRushRange = val
+end)
+
+autoTab:CreateSection("Auto Jump")
+autoTab:CreateToggle("Auto Jump on QB Jump", true, function(state)
+	autoJumpEnabled = state
+end)
+
+autoTab:CreateLabel("Targets player holding mesh:")
+autoTab:CreateLabel("rbxassetid://138927856041157")
+-- ==============================================
+do
+    local shaders = eA:CreateTab("Shaders")
+    local lighting = game:GetService("Lighting")
+    local storage = game:GetService("ReplicatedStorage")
+
+    local originalSkies = {}
+    local activeSky = nil
+
+    shaders:CreateSection("Sky Presets")
+
+    local status = shaders:CreateLabel("Active: Default")
+
+local presets = {
+    {"Moonlight", "AccountOVRView", "Sky"},
+    {"Golden Hour", "CoinRain", "Sky"},
+    {"Soft Glow", "Customizer", "Sky"},
+    {"After Hours", "DJTakeover", "Sky"},
+    {"Cotton Clouds", "GrabAPack", "Sky"},
+    {"Stormy Nights", "Heavy Rain", "Sky"},
+    {"Whiteout", "Heavy Snow", "Sky"},
+    {"Eclipse", "HyperBlitz", "Sky"},
+    {"Twilight", "July4Takeover", "Sky"},
+    {"Vanilla", "Normal", "Sky"},
+    {"Blue Horizon", "SeasonPassView", "Daytime Sky"},
+    {"Frostbite", "Snowy", "Sky"},
+    {"Suncream", "Spooky", "Halloween Sky"},
+    {"Autumn Mist", "Thanksgiving", "Clouded Sky"}
+}
+    local function restoreDefault()
+        if activeSky then
+            activeSky:Destroy()
+            activeSky = nil
+        end
+
+        for _, sky in ipairs(originalSkies) do
+            sky.Parent = lighting
+        end
+
+        table.clear(originalSkies)
+        status.Text = "Active: Default"
+    end
+
+    local function applyShader(preset)
+        local root = storage:FindFirstChild(
+            "DefaultLighting", true
+        )
+
+        local folder = root and root:FindFirstChild(preset[2])
+        local effects = folder and folder:FindFirstChild("Effects")
+        local template = effects and effects:FindFirstChild(preset[3])
+
+        if not template or not template:IsA("Sky") then
+            status.Text = "Unavailable: " .. preset[1]
+            return
+        end
+
+        local newSky = template:Clone()
+
+        restoreDefault()
+
+        for _, sky in ipairs(lighting:GetChildren()) do
+            if sky:IsA("Sky") then
+                table.insert(originalSkies, sky)
+                sky.Parent = nil
+            end
+        end
+
+        activeSky = newSky
+        activeSky.Parent = lighting
+
+        status.Text = "Active: " .. preset[1]
+    end
+
+    for _, preset in ipairs(presets) do
+        shaders:CreateButton({
+            Name = "Apply " .. preset[1],
+            Callback = function()
+                applyShader(preset)
+            end
+        })
+    end
+
+    shaders:CreateButton({
+        Name = "Restore Default",
+        Callback = restoreDefault
+    })
+
+    eA.ScreenGui.Destroying:Connect(restoreDefault)
+end
+
+local fv=eA:CreateTab("Misc")
+fv:CreateSection("Hub Controls")
+local fw=eA:CreateGuiToggleKeybind(nil)
+local fx=fv:CreateButton({Name="GUI Toggle Key: None",Callback=function()fw:BeginListening()end})
+eA._GuiKeybindButton=fx 
+fv:CreateButton({Name="Destroy GUI",Callback=function()eA:Destroy()end})
+
+do 
+	local fy=game:GetService("HttpService")
+	local fz="Aurora-Borealis/configs"
+	local fA=eA._configEntries or{}
+	local fB=type(writefile)=="function"and type(readfile)=="function"and type(isfile)=="function"and type(listfiles)=="function"and type(makefolder)=="function"and type(isfolder)=="function"
+	local function fC()if not fB then return false end local fD=pcall(function()if not isfolder("Aurora-Borealis")then makefolder("Aurora-Borealis")end if not isfolder(fz)then makefolder(fz)end end)return fD end 
+	fC()
+	local function fE()if not fB then return{}end fC()local fF={}local fG,fH=pcall(listfiles,fz)if not fG or type(fH)~="table"then return fF end for _,fI in ipairs(fH)do local fJ=tostring(fI):match("([^/\\]+)$")or tostring(fI)if fJ:sub(-5):lower()==".json"then table.insert(fF,fJ:sub(1,-6))end end table.sort(fF,function(fK,fL)return fK:lower()<fL:lower()end)return fF end 
+	local function fM(fN)if not fB then return false,"Filesystem is not supported by this executor"end if not fC()then return false,"Could not create config folder"end fN=tostring(fN or""):gsub("[^%w%-_ ]",""):gsub("^%s+",""):gsub("%s+$","")if fN==""then return false,"Enter a config name first"end local fO={}local fP=0 local fQ=0 for fR,fS in pairs(fA)do local fT,fU=pcall(fS.get)if fT and fU~=nil then if typeof(fU)=="EnumItem"then fO[fR]=fU.Name elseif type(fU)=="boolean"or type(fU)=="number"or type(fU)=="string"then fO[fR]=fU else fQ+=1 end if fO[fR]~=nil then fP+=1 end else fQ+=1 end end local fV,fW=pcall(function()return fy:JSONEncode(fO)end)if not fV then return false,"JSON encode failed"end local fX=pcall(function()writefile(fz.."/"..fN..".json",fW)end)if not fX then return false,"Write failed"end return true,("%s (%d settings saved%s)"):format(fN,fP,fQ>0 and(", "..fQ.." skipped")or"")end 
+	local function fY(fZ)if not fB then return false,"Filesystem is not supported by this executor"end if not fZ or fZ==""then return false,"Select a config first"end local f_=fz.."/"..fZ..".json"local g0=false local g1=pcall(function()g0=isfile(f_)end)if not g1 or not g0 then return false,"Config not found"end local g2,g3=pcall(readfile,f_)if not g2 or type(g3)~="string"then return false,"Read failed"end local g4,g5=pcall(function()return fy:JSONDecode(g3)end)if not g4 or type(g5)~="table"then return false,"Invalid config JSON"end local g6,g7=0,0 for g8,g9 in pairs(g5)do local ga=fA[g8]if ga then local gb=pcall(ga.set,g9)if gb then g6+=1 else g7+=1 end else g7+=1 end end return true,("%d settings loaded%s"):format(g6,g7>0 and(", "..g7.." skipped")or"")end 
+	local function gc(gd)if not fB then return false,"Filesystem is not supported by this executor"end if not gd or gd==""then return false,"Select a config first"end local ge=fz.."/"..gd..".json"local gf=false pcall(function()gf=isfile(ge)end)if not gf then return false,"Config not found"end local gg=pcall(delfile,ge)return gg,gg and"Deleted"or"Delete failed"end 
+
+	local gh=Instance.new("Frame")
+	gh.Size=UDim2.new(1,0,0,36)
+	gh.BackgroundColor3=Color3.fromRGB(38,18,60)
+	gh.BorderSizePixel=0
+	gh.LayoutOrder=10
+	gh.ZIndex=5
+	gh.Parent=fv.Page 
+	Instance.new("UICorner",gh).CornerRadius=UDim.new(0,6)
+
+	local gi=Instance.new("TextBox")
+	gi.Size=UDim2.new(1,-100,0,28)
+	gi.Position=UDim2.new(0,8,0.5,-14)
+	gi.BackgroundColor3=Color3.fromRGB(52,24,82)
+	gi.BorderSizePixel=0
+	gi.Text=""
+	gi.PlaceholderText="Config name..."
+	gi.PlaceholderColor3=Color3.fromRGB(160,120,195)
+	gi.TextColor3=Color3.fromRGB(255,255,255)
+	gi.Font=Enum.Font.Gotham 
+	gi.TextSize=12
+	gi.TextXAlignment=Enum.TextXAlignment.Left 
+	gi.ClearTextOnFocus=false 
+	gi.ZIndex=6
+	gi.Parent=gh 
+	Instance.new("UICorner",gi).CornerRadius=UDim.new(0,6)
+
+	local gj=Instance.new("UIPadding")
+	gj.PaddingLeft=UDim.new(0,8)
+	gj.Parent=gi 
+
+	local gk=Instance.new("TextButton")
+	gk.Size=UDim2.new(0,84,0,28)
+	gk.Position=UDim2.new(1,-92,0.5,-14)
+	gk.BackgroundColor3=Color3.fromRGB(52,24,82)
+	gk.BorderSizePixel=0
+	gk.Text="Save"
+	gk.TextColor3=Color3.fromRGB(255,255,255)
+	gk.TextSize=12
+	gk.Font=Enum.Font.GothamSemibold 
+	gk.ZIndex=6
+	gk.Parent=gh 
+	Instance.new("UICorner",gk).CornerRadius=UDim.new(0,6)
+
+	local gl=Instance.new("Frame")
+	gl.Size=UDim2.new(1,0,0,105)
+	gl.BackgroundColor3=Color3.fromRGB(38,18,60)
+	gl.BorderSizePixel=0
+	gl.LayoutOrder=11
+	gl.ZIndex=5
+	gl.Parent=fv.Page 
+	Instance.new("UICorner",gl).CornerRadius=UDim.new(0,6)
+
+	local gm=Instance.new("ScrollingFrame")
+	gm.Size=UDim2.new(1,-8,1,-8)
+	gm.Position=UDim2.new(0,4,0,4)
+	gm.BackgroundTransparency=1
+	gm.BorderSizePixel=0
+	gm.ScrollBarThickness=3
+	gm.ScrollBarImageColor3=Color3.fromRGB(147,51,234)
+	gm.CanvasSize=UDim2.new(0,0,0,0)
+	gm.AutomaticCanvasSize=Enum.AutomaticSize.Y 
+	gm.ZIndex=6
+	gm.Parent=gl 
+
+	local gn=Instance.new("UIListLayout")
+	gn.Padding=UDim.new(0,3)
+	gn.HorizontalAlignment=Enum.HorizontalAlignment.Center 
+	gn.Parent=gm 
+
+	local go=nil 
+	local gp={}
+	local gq=Instance.new("TextLabel")
+	gq.Size=UDim2.new(1,0,0,20)
+	gq.BackgroundTransparency=1
+	gq.Text=""
+	gq.TextColor3=Color3.fromRGB(190,140,255)
+	gq.TextSize=11
+	gq.Font=Enum.Font.Gotham 
+	gq.TextXAlignment=Enum.TextXAlignment.Left 
+	gq.LayoutOrder=13
+	gq.ZIndex=5
+	gq.Parent=fv.Page 
+
+	local function gr(gs,gt)
+		gq.Text=gs 
+		gq.TextColor3=gt and Color3.fromRGB(240,120,120)or Color3.fromRGB(190,140,255)
+	end 
+
+	local function gu()
+		for _,gv in ipairs(gm:GetChildren())do 
+			if gv:IsA("TextButton")or gv:IsA("TextLabel")then gv:Destroy()end 
+		end 
+		table.clear(gp)
+		local gw=fE()
+		if #gw==0 then 
+			local gx=Instance.new("TextLabel")
+			gx.Size=UDim2.new(1,-10,0,24)
+			gx.BackgroundTransparency=1
+			gx.Text="(no saved configs yet)"
+			gx.TextColor3=Color3.fromRGB(160,120,195)
+			gx.Font=Enum.Font.Gotham 
+			gx.TextSize=12
+			gx.ZIndex=7
+			gx.Parent=gm 
+			return 
+		end 
+		for _,gy in ipairs(gw)do 
+			local gz=Instance.new("TextButton")
+			gz.Size=UDim2.new(1,-10,0,24)
+			gz.BackgroundColor3=Color3.fromRGB(52,24,82)
+			gz.BorderSizePixel=0
+			gz.Text=gy 
+			gz.TextColor3=Color3.fromRGB(255,255,255)
+			gz.Font=Enum.Font.Gotham 
+			gz.TextSize=12
+			gz.TextXAlignment=Enum.TextXAlignment.Left 
+			gz.AutoButtonColor=false 
+			gz.ZIndex=7
+			gz.Parent=gm 
+			Instance.new("UICorner",gz).CornerRadius=UDim.new(0,5)
+			local gA=Instance.new("UIPadding")
+			gA.PaddingLeft=UDim.new(0,10)
+			gA.Parent=gz 
+			gp[gy]=gz 
+			gz.MouseButton1Click:Connect(function()
+				go=gy 
+				for gB,gC in pairs(gp)do 
+					gC.BackgroundColor3=gB==go and Color3.fromRGB(147,51,234)or Color3.fromRGB(52,24,82)
+				end 
+			end)
+		end 
+	end 
+
+	local gD=Instance.new("Frame")
+	gD.Size=UDim2.new(1,0,0,36)
+	gD.BackgroundTransparency=1
+	gD.LayoutOrder=12
+	gD.ZIndex=5
+	gD.Parent=fv.Page 
+
+	local function gE(gF,gG)
+		local gH=Instance.new("TextButton")
+		gH.Size=UDim2.new(0,90,0,28)
+		gH.Position=UDim2.new(0,gG,0.5,-14)
+		gH.BackgroundColor3=Color3.fromRGB(52,24,82)
+		gH.BorderSizePixel=0
+		gH.Text=gF 
+		gH.TextColor3=Color3.fromRGB(255,255,255)
+		gH.Font=Enum.Font.GothamSemibold 
+		gH.TextSize=12
+		gH.AutoButtonColor=false 
+		gH.ZIndex=6
+		gH.Parent=gD 
+		Instance.new("UICorner",gH).CornerRadius=UDim.new(0,6)
+		return gH 
+	end 
+
+	local gI=gE("Load",0)
+	local gJ=gE("Delete",96)
+	local gK=gE("Refresh",192)
+
+	gk.MouseButton1Click:Connect(function()
+		local gL,gM=fM(gi.Text)
+		gr(gL and("Saved: "..gM)or("Save failed: "..gM),not gL)
+		if gL then gi.Text="" go=nil gu()end 
+	end)
+
+	gI.MouseButton1Click:Connect(function()
+		if not go then gr("Select a config first",true)return end 
+		local gN=go 
+		local gO,gP=fY(gN)
+		gr(gO and("Loaded '"..gN.."': "..gP)or("Load failed: "..gP),not gO)
+	end)
+
+	gJ.MouseButton1Click:Connect(function()
+		if not go then gr("Select a config to delete",true)return end 
+		local gQ=go 
+		local gR,gS=gc(gQ)
+		if gR then go=nil gu()gr("Deleted: "..gQ,false)else gr("Delete failed: "..gS,true)end 
+	end)
+
+	gK.MouseButton1Click:Connect(function()
+		gu()
+		gr("Config list refreshed",false)
+	end)
+
+	eA.RegisterConfig("GUI Toggle Key",function()
+		local gT=fw:GetKey()
+		return gT and gT.Name or nil 
+	end,function(gU)
+		if type(gU)=="string"then 
+			local gV=Enum.KeyCode[gU]
+			if gV then fw:SetKey(gV)end 
+		end 
+	end)
+
+	gu()
+end
