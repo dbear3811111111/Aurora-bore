@@ -1,122 +1,274 @@
 -- ============================================================
--- KEY + DISCORD BOT BLACKLIST SYSTEM
+-- HWID REQUEST GUI (auto-check on load)
 -- ============================================================
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
--- ================== SETTINGS ==================
-local MASTER_KEY = "VOID-SHOP-2026"  -- ← CHANGE THIS TO YOUR SECRET KEY
-local GIST_URL = "https://gist.githubusercontent.com/dbear3811111111/15f3fa65d827a78501f42869e417a0dc/raw/c1e74f1abd9bb76526dd5b228555280c71b3384d/access.json"
-local CHECK_INTERVAL = 60 -- seconds
--- ==============================================
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local GIST_URL = "https://gist.githubusercontent.com/dbear3811111111/15f3fa65d827a78501f42869e417a0dc/raw/access.json"
+
+local function getHWID()
+	if typeof(gethwid) == "function" then
+		return tostring(gethwid())
+	end
+	return game:GetService("RbxAnalyticsService"):GetClientId()
+end
+
 local function getRequestFunc()
-	local funcs = {request, http_request, (syn and syn.request), (http and http.request)}
-	for _, fn in ipairs(funcs) do
+	local candidates = {
+		request,
+		http_request,
+		(syn and syn.request),
+		(http and http.request),
+		(fluxus and fluxus.request)
+	}
+	for _, fn in ipairs(candidates) do
 		if typeof(fn) == "function" then return fn end
 	end
 	return nil
 end
+
 local requestFunc = getRequestFunc()
+
 local function fetchAccessData()
 	if not requestFunc then return nil end
+
 	local ok, res = pcall(function()
 		return requestFunc({
 			Url = GIST_URL .. "?t=" .. tostring(os.time()),
 			Method = "GET"
 		})
 	end)
-	if not ok or not res or not res.Body then return nil end
+
+	if not ok or type(res) ~= "table" or not res.Body then return nil end
+
 	local success, data = pcall(function()
 		return HttpService:JSONDecode(res.Body)
 	end)
-	if success and type(data) == "table" then
-		data.approved = data.approved or {}
-		data.blacklisted = data.blacklisted or {}
-		return data
-	end
-	return nil
+
+	if not success or type(data) ~= "table" then return nil end
+
+	data.whitelisted = data.whitelisted or {}
+	data.blacklisted = data.blacklisted or {}
+	return data
 end
-local userId = tostring(LocalPlayer.UserId)
+
+local function setclipboard_safe(text)
+	pcall(function()
+		if setclipboard then
+			setclipboard(text)
+		elseif toclipboard then
+			toclipboard(text)
+		elseif syn and syn.write_clipboard then
+			syn.write_clipboard(text)
+		end
+	end)
+end
+
+local hwid = getHWID()
+
+-- ========== Auto-check on load ==========
 local data = fetchAccessData()
--- Blacklist check
-if data and data.blacklisted[userId] then
-	LocalPlayer:Kick("You have been blacklisted.")
-	return
+
+if data then
+	if data.blacklisted[hwid] then
+		LocalPlayer:Kick("You are blacklisted.")
+		return
+	end
+
+	if data.whitelisted[hwid] then
+		_G.VOID_ACCESS_GRANTED = true
+		print("[VOID] Access granted (auto) – loading hub")
+		-- Skip the entire HWID GUI and continue to the hub
+	end
 end
--- Already approved?
-local isApproved = data and data.approved[userId]
-if not isApproved then
-	-- Show key UI
+
+-- Only show the HWID GUI if we are NOT already granted
+if not _G.VOID_ACCESS_GRANTED then
 	local ScreenGui = Instance.new("ScreenGui")
-	ScreenGui.Name = "KeySystem"
+	ScreenGui.Name = "VOID_HWID"
 	ScreenGui.ResetOnSpawn = false
-	pcall(function() ScreenGui.Parent = game:GetService("CoreGui") end)
+	ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+	pcall(function()
+		if gethui then
+			ScreenGui.Parent = gethui()
+		else
+			ScreenGui.Parent = game:GetService("CoreGui")
+		end
+	end)
 	if not ScreenGui.Parent then
 		ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 	end
-	local Frame = Instance.new("Frame")
-	Frame.Size = UDim2.new(0, 340, 0, 170)
-	Frame.Position = UDim2.new(0.5, -170, 0.5, -85)
-	Frame.BackgroundColor3 = Color3.fromRGB(18, 8, 28)
-	Frame.BorderSizePixel = 0
-	Frame.Parent = ScreenGui
-	Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 12)
+
+	local Main = Instance.new("Frame")
+	Main.Size = UDim2.new(0, 380, 0, 260)
+	Main.Position = UDim2.new(0.5, -190, 0.5, -130)
+	Main.BackgroundColor3 = Color3.fromRGB(18, 8, 28)
+	Main.BorderSizePixel = 0
+	Main.Parent = ScreenGui
+	Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 14)
+
+	local Stroke = Instance.new("UIStroke")
+	Stroke.Color = Color3.fromRGB(140, 50, 230)
+	Stroke.Thickness = 1.5
+	Stroke.Transparency = 0.3
+	Stroke.Parent = Main
+
+	-- Title
 	local Title = Instance.new("TextLabel")
-	Title.Size = UDim2.new(1, 0, 0, 45)
+	Title.Size = UDim2.new(1, -20, 0, 40)
+	Title.Position = UDim2.new(0, 10, 0, 8)
 	Title.BackgroundTransparency = 1
-	Title.Text = "Enter Access Key"
+	Title.Text = "VOID SHOP • Access"
 	Title.TextColor3 = Color3.fromRGB(255, 255, 255)
 	Title.TextSize = 20
 	Title.Font = Enum.Font.GothamBold
-	Title.Parent = Frame
-	local TextBox = Instance.new("TextBox")
-	TextBox.Size = UDim2.new(1, -40, 0, 38)
-	TextBox.Position = UDim2.new(0, 20, 0, 55)
-	TextBox.BackgroundColor3 = Color3.fromRGB(40, 18, 60)
-	TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-	TextBox.PlaceholderText = "Paste your key here..."
-	TextBox.Text = ""
-	TextBox.TextSize = 15
-	TextBox.Font = Enum.Font.Gotham
-	TextBox.ClearTextOnFocus = false
-	TextBox.Parent = Frame
-	Instance.new("UICorner", TextBox).CornerRadius = UDim.new(0, 8)
-	local Submit = Instance.new("TextButton")
-	Submit.Size = UDim2.new(1, -40, 0, 40)
-	Submit.Position = UDim2.new(0, 20, 0, 110)
-	Submit.BackgroundColor3 = Color3.fromRGB(140, 50, 230)
-	Submit.Text = "Redeem Key"
-	Submit.TextColor3 = Color3.fromRGB(255, 255, 255)
-	Submit.TextSize = 16
-	Submit.Font = Enum.Font.GothamBold
-	Submit.Parent = Frame
-	Instance.new("UICorner", Submit).CornerRadius = UDim.new(0, 8)
-	local finished = false
-	Submit.MouseButton1Click:Connect(function()
-		local input = TextBox.Text:gsub("%s+", "")
-		if input == MASTER_KEY then
-			finished = true
-			ScreenGui:Destroy()
-		else
-			TextBox.Text = ""
-			TextBox.PlaceholderText = "Invalid Key!"
-		end
+	Title.TextXAlignment = Enum.TextXAlignment.Left
+	Title.Parent = Main
+
+	-- Subtitle
+	local Sub = Instance.new("TextLabel")
+	Sub.Size = UDim2.new(1, -20, 0, 20)
+	Sub.Position = UDim2.new(0, 12, 0, 42)
+	Sub.BackgroundTransparency = 1
+	Sub.Text = "Send your Hardware ID to get whitelisted"
+	Sub.TextColor3 = Color3.fromRGB(180, 140, 255)
+	Sub.TextSize = 12
+	Sub.Font = Enum.Font.Gotham
+	Sub.TextXAlignment = Enum.TextXAlignment.Left
+	Sub.Parent = Main
+
+	-- HWID Box
+	local HWIDBox = Instance.new("TextBox")
+	HWIDBox.Size = UDim2.new(1, -40, 0, 50)
+	HWIDBox.Position = UDim2.new(0, 20, 0, 80)
+	HWIDBox.BackgroundColor3 = Color3.fromRGB(30, 14, 48)
+	HWIDBox.TextColor3 = Color3.fromRGB(220, 200, 255)
+	HWIDBox.Text = hwid
+	HWIDBox.TextSize = 13
+	HWIDBox.Font = Enum.Font.Code
+	HWIDBox.TextWrapped = true
+	HWIDBox.ClearTextOnFocus = false
+	HWIDBox.TextEditable = false
+	HWIDBox.Parent = Main
+	Instance.new("UICorner", HWIDBox).CornerRadius = UDim.new(0, 8)
+
+	local HWIDPadding = Instance.new("UIPadding")
+	HWIDPadding.PaddingLeft = UDim.new(0, 10)
+	HWIDPadding.PaddingRight = UDim.new(0, 10)
+	HWIDPadding.Parent = HWIDBox
+
+	-- Copy Button
+	local CopyBtn = Instance.new("TextButton")
+	CopyBtn.Size = UDim2.new(0.48, -5, 0, 42)
+	CopyBtn.Position = UDim2.new(0, 20, 0, 150)
+	CopyBtn.BackgroundColor3 = Color3.fromRGB(90, 40, 160)
+	CopyBtn.Text = "Copy HWID"
+	CopyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	CopyBtn.TextSize = 15
+	CopyBtn.Font = Enum.Font.GothamBold
+	CopyBtn.Parent = Main
+	Instance.new("UICorner", CopyBtn).CornerRadius = UDim.new(0, 8)
+
+	-- Check Access Button
+	local CheckBtn = Instance.new("TextButton")
+	CheckBtn.Size = UDim2.new(0.48, -5, 0, 42)
+	CheckBtn.Position = UDim2.new(0.52, 0, 0, 150)
+	CheckBtn.BackgroundColor3 = Color3.fromRGB(140, 50, 230)
+	CheckBtn.Text = "Check Access"
+	CheckBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	CheckBtn.TextSize = 15
+	CheckBtn.Font = Enum.Font.GothamBold
+	CheckBtn.Parent = Main
+	Instance.new("UICorner", CheckBtn).CornerRadius = UDim.new(0, 8)
+
+	-- Status
+	local Status = Instance.new("TextLabel")
+	Status.Size = UDim2.new(1, -40, 0, 30)
+	Status.Position = UDim2.new(0, 20, 0, 205)
+	Status.BackgroundTransparency = 1
+	Status.Text = ""
+	Status.TextColor3 = Color3.fromRGB(200, 180, 255)
+	Status.TextSize = 13
+	Status.Font = Enum.Font.Gotham
+	Status.Parent = Main
+
+	-- Close
+	local CloseBtn = Instance.new("TextButton")
+	CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+	CloseBtn.Position = UDim2.new(1, -38, 0, 8)
+	CloseBtn.BackgroundColor3 = Color3.fromRGB(160, 40, 40)
+	CloseBtn.Text = "X"
+	CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	CloseBtn.TextSize = 14
+	CloseBtn.Font = Enum.Font.GothamBold
+	CloseBtn.Parent = Main
+	Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 6)
+
+	-- Button actions
+	CopyBtn.MouseButton1Click:Connect(function()
+		setclipboard_safe(hwid)
+		Status.Text = "HWID copied to clipboard!"
+		Status.TextColor3 = Color3.fromRGB(120, 255, 160)
+		task.delay(2, function()
+			if Status and Status.Parent then
+				Status.Text = ""
+			end
+		end)
 	end)
-	while not finished do
-		task.wait(0.15)
+
+	CloseBtn.MouseButton1Click:Connect(function()
+		ScreenGui:Destroy()
+	end)
+
+	local checking = false
+	CheckBtn.MouseButton1Click:Connect(function()
+		if checking then return end
+		checking = true
+		Status.Text = "Checking..."
+		Status.TextColor3 = Color3.fromRGB(200, 180, 255)
+
+		local data = fetchAccessData()
+
+		if not data then
+			Status.Text = "Failed to reach server. Try again."
+			Status.TextColor3 = Color3.fromRGB(255, 100, 100)
+			checking = false
+			return
+		end
+
+		if data.blacklisted[hwid] then
+			Status.Text = "You are blacklisted."
+			Status.TextColor3 = Color3.fromRGB(255, 80, 80)
+			task.wait(1.5)
+			LocalPlayer:Kick("You are blacklisted.")
+			return
+		end
+
+		if data.whitelisted[hwid] then
+			Status.Text = "Access granted! Loading..."
+			Status.TextColor3 = Color3.fromRGB(100, 255, 140)
+			task.wait(0.8)
+			ScreenGui:Destroy()
+			_G.VOID_ACCESS_GRANTED = true
+		else
+			Status.Text = "Not whitelisted yet. Send your HWID."
+			Status.TextColor3 = Color3.fromRGB(255, 180, 80)
+		end
+
+		checking = false
+	end)
+
+	-- Wait until access is granted (only if GUI is shown)
+	while not _G.VOID_ACCESS_GRANTED do
+		task.wait(0.2)
 	end
 end
--- Periodic blacklist check
-task.spawn(function()
-	while true do
-		task.wait(CHECK_INTERVAL)
-		local latest = fetchAccessData()
-		if latest and latest.blacklisted[userId] then
-			LocalPlayer:Kick("You have been blacklisted.")
-			break
-		end
-	end
-end)
+
+print("[VOID] Access granted – loading hub")
 -- ============================================================
 -- End of access system – original hub continues below
 -- ============================================================
