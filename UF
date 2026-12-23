@@ -607,178 +607,6 @@ end)
 autoTab:CreateLabel("Locks onto whoever stands on the QB pad")
 autoTab:CreateLabel("and keeps chasing them after they hike")
 
-local ballTab = eA:CreateTab("Ball")
-
-ballTab:CreateSection("Ball Hitbox")
-
-ballTab:CreateToggle("Expand Ball Hitbox", false, function(state)
-	ballHitboxEnabled = state
-	if not state then
-		-- restore any modified balls
-		for ball, original in pairs(modifiedBalls) do
-			if ball and ball.Parent then
-				ball.Size = original.Size
-				ball.Transparency = original.Transparency
-				ball.CanCollide = original.CanCollide
-			end
-		end
-		modifiedBalls = {}
-	end
-end)
-
-ballTab:CreateSlider("Hitbox Size", 3, 12, 6, 0.5, function(val)
-	ballHitboxSize = val
-end)
-
-ballTab:CreateSlider("Transparency", 0.5, 1, 0.85, 0.05, function(val)
-	ballHitboxTransparency = val
-end)
--- ================== VOID CATCHBOX ==================
-do
-    local RunService = game:GetService("RunService")
-    local Players = game:GetService("Players")
-    local RS = game:GetService("ReplicatedStorage")
-
-    if RunService:IsServer() then
-
-        local remote = Instance.new("RemoteEvent")
-        remote.Name = "VoidCatchSettings"
-        remote.Parent = RS
-
-        local settings = {}
-        local originals = setmetatable({}, {__mode = "k"})
-
-        local allowedUsers = {
-            [123456789] = true, -- Your Roblox User ID
-        }
-
-        remote.OnServerEvent:Connect(function(player, enabled, size)
-            if not allowedUsers[player.UserId] then return end
-            if typeof(enabled) ~= "boolean" then return end
-            if typeof(size) ~= "number" or size ~= size then return end
-
-            settings[player] = {
-                enabled = enabled,
-                size = math.clamp(size, 1, 30)
-            }
-        end)
-
-        Players.PlayerRemoving:Connect(function(player)
-            settings[player] = nil
-        end)
-
-        task.spawn(function()
-            while task.wait(0.1) do
-                local games = workspace:FindFirstChild("Games")
-                if not games then continue end
-
-                for _, match in ipairs(games:GetChildren()) do
-                    local replicated = match:FindFirstChild("Replicated")
-                    local hitboxes = replicated
-                        and replicated:FindFirstChild("Hitboxes")
-
-                    if not hitboxes then continue end
-
-                    for player, config in pairs(settings) do
-                        local folder = hitboxes:FindFirstChild(player.Name)
-                        local box = folder and folder:FindFirstChild("CatchBox")
-
-                        if not box or not box:IsA("BasePart") then
-                            continue
-                        end
-
-                        if config.enabled then
-                            if not originals[box] then
-                                originals[box] = box.Size
-                            end
-
-                            local s = config.size
-                            box.Size = Vector3.new(s, s, s)
-
-                        elseif originals[box] then
-                            box.Size = originals[box]
-                            originals[box] = nil
-                        end
-                    end
-                end
-            end
-        end)
-
-    else
-
-        local player = Players.LocalPlayer
-        local enabled = false
-        local size = 7
-        local visible = false
-
-        local catchTab = eA:CreateTab("Catching")
-        catchTab:CreateSection("Catchbox Settings")
-
-        local function update()
-            local remote = RS:FindFirstChild("VoidCatchSettings")
-
-            if remote then
-                remote:FireServer(enabled, size)
-            else
-                warn("VOID: Catchbox server component missing")
-            end
-        end
-
-        catchTab:CreateToggle("Enable Catchbox", false, function(state)
-            enabled = state
-            update()
-        end)
-
-        catchTab:CreateSlider("Catchbox Size", 1, 30, 7, 1, function(value)
-            size = value
-            if enabled then
-                update()
-            end
-        end)
-
-        catchTab:CreateToggle("Show Catchbox", false, function(state)
-            visible = state
-        end)
-
-        local preview = Instance.new("BoxHandleAdornment")
-preview.Name = "VOIDCatchboxPreview"
-preview.Color3 = Color3.fromRGB(160, 90, 255)
-preview.Transparency = 0.75
-preview.AlwaysOnTop = true
-preview.ZIndex = 5
-preview.Visible = false
-preview.Parent = player:WaitForChild("PlayerGui")
-
-catchTab:CreateSlider("Catchbox Transparency", 0, 100, 75, 1, function(value)
-    preview.Transparency = value / 100
-end)
-
-RunService.RenderStepped:Connect(function()
-    preview.Visible = enabled and visible
-    preview.Size = Vector3.new(size, size, size)
-
-    local target = nil
-    local games = workspace:FindFirstChild("Games")
-
-    if games then
-        for _, match in ipairs(games:GetChildren()) do
-            local rep = match:FindFirstChild("Replicated")
-            local boxes = rep and rep:FindFirstChild("Hitboxes")
-            local folder = boxes and boxes:FindFirstChild(player.Name)
-            local box = folder and folder:FindFirstChild("CatchBox")
-
-            if box and box:IsA("BasePart") then
-                target = box
-                break
-            end
-        end
-    end
-
- preview.Adornee = target
-end)
-    end
-end
-
 do
     local shaders = eA:CreateTab("Shaders")
     local lighting = game:GetService("Lighting")
@@ -938,7 +766,6 @@ do
     local player=game:GetService("Players").LocalPlayer
     local alias,watch
     local originals=setmetatable({}, {__mode="k"})
-    fv:CreateSection("Name Changer • local only").LayoutOrder=-5
     local box=Instance.new("TextBox")
     box.Name="LocalAlias"
     box.Size=UDim2.new(1,0,0,34)
@@ -954,7 +781,8 @@ do
     box.ZIndex=6
     box.Parent=fv.Page
     Instance.new("UICorner",box).CornerRadius=UDim.new(0,6)
-    local notice=fv:CreateLabel("Only visible on your screen")
+    local notice=fv:CreateLabel("")
+    notice.Visible=false
     notice.LayoutOrder=-1
     local function update()
         local char=player.Character
@@ -994,13 +822,14 @@ do
     local function apply()
         local value=box.Text:match("^%s*(.-)%s*$")
         if value=="" or value:find("[%c<>]") or (utf8.len(value) or 99)>32 then
+            notice.Visible=true
             notice.Text="Use 1–32 characters without < or >"
             return
         end
         reset()
         alias=value
         update()
-        notice.Text="Local name: "..alias
+        notice.Visible=false
         local elapsed=0
         watch=game:GetService("RunService").Heartbeat:Connect(function(dt)
             elapsed=elapsed+dt
@@ -1012,11 +841,10 @@ do
     fv:CreateButton({Name="Reset Name",Callback=function()
         reset()
         box.Text=""
-        notice.Text="Original name restored"
+        notice.Visible=false
     end}).LayoutOrder=-2
     eA.ScreenGui.Destroying:Connect(reset)
 end
-fv:CreateSection("Hub Controls")
 local fw=eA:CreateGuiToggleKeybind(nil)
 local fx=fv:CreateButton({Name="GUI Toggle Key: None",Callback=function()fw:BeginListening()end})
 eA._GuiKeybindButton=fx 
@@ -1025,7 +853,6 @@ fv:CreateButton({
 	Callback = function()
 		-- Turn off features first
 		autoRushEnabled = false
-		ballMagnetEnabled = false
 		P = false
 		Q = false
 		G = false
@@ -1049,7 +876,6 @@ fv:CreateButton({
 	end
 })
 
-fv:CreateSection("Ads")
 
 fv:CreateButton({
 	Name = "Clear Ads",
@@ -1081,7 +907,6 @@ fv:CreateButton({
 	end
 })
 
-fv:CreateSection("Performance")
 
 fv:CreateButton({
 	Name = "Low Texture + Clean",
