@@ -761,6 +761,7 @@ local presets = {
     end
 end
 
+local specialTab=eA:CreateTab("Special")
 local fv=eA:CreateTab("Misc")
 do
     local player=game:GetService("Players").LocalPlayer
@@ -779,9 +780,9 @@ do
     box.TextSize=14
     box.LayoutOrder=-4
     box.ZIndex=6
-    box.Parent=fv.Page
+    box.Parent=specialTab.Page
     Instance.new("UICorner",box).CornerRadius=UDim.new(0,6)
-    local notice=fv:CreateLabel("")
+    local notice=specialTab:CreateLabel("")
     notice.Visible=false
     notice.LayoutOrder=-1
     local function update()
@@ -837,8 +838,8 @@ do
         end)
     end
     box.FocusLost:Connect(function(enter) if enter then apply() end end)
-    fv:CreateButton({Name="Apply Name",Callback=apply}).LayoutOrder=-3
-    fv:CreateButton({Name="Reset Name",Callback=function()
+    specialTab:CreateButton({Name="Apply Name",Callback=apply}).LayoutOrder=-3
+    specialTab:CreateButton({Name="Reset Name",Callback=function()
         reset()
         box.Text=""
         notice.Visible=false
@@ -877,7 +878,7 @@ fv:CreateButton({
 })
 
 
-fv:CreateButton({
+specialTab:CreateButton({
 	Name = "Clear Ads",
 	Callback = function()
 		local parkMap = workspace:FindFirstChild("ParkMap")
@@ -908,7 +909,7 @@ fv:CreateButton({
 })
 
 
-fv:CreateButton({
+specialTab:CreateButton({
 	Name = "Low Texture + Clean",
 	Callback = function()
 		local count = 0
