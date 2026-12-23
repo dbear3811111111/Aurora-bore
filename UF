@@ -759,11 +759,6 @@ do
     local lighting = game:GetService("Lighting")
     local storage = game:GetService("ReplicatedStorage")
 
-    local originalSkies = {}
-    local activeSky = nil
-
-    shaders:CreateSection("Sky Presets")
-
     local status = shaders:CreateLabel("Active: Default")
 
 local presets = {
@@ -782,69 +777,220 @@ local presets = {
     {"Suncream", "Spooky", "Halloween Sky"},
     {"Autumn Mist", "Thanksgiving", "Clouded Sky"}
 }
-    local function restoreDefault()
-        if activeSky then
-            activeSky:Destroy()
-            activeSky = nil
+    local rgb = Color3.fromRGB
+    local run = game:GetService("RunService")
+    local key = "VoidLight_" .. game:GetService("HttpService"):GenerateGUID(false)
+    local selected, skySource, skyName, sky, grade, bloom
+    local saved, hidden, original = {}, {}, {}
+    local bound = false
+    local function enforce(obj, values)
+        for k,v in pairs(values) do
+            local x = obj[k]
+            if x ~= v and (type(x) ~= "number" or math.abs(x-v)>0.0001) then
+                obj[k] = v
+            end
         end
-
-        for _, sky in ipairs(originalSkies) do
+    end
+    local function effect(obj, class, name, props)
+        if not obj or obj.Parent ~= lighting then
+            if obj then obj:Destroy() end
+            obj = Instance.new(class)
+            obj.Name = name
+            enforce(obj,props)
+            return obj
+        end
+        enforce(obj,props)
+        return obj
+    end
+    local function maintain()
+        if selected then
+            enforce(lighting,selected.light)
+            for obj in pairs(saved) do
+                if obj.Parent == lighting and obj.Enabled then obj.Enabled=false end
+            end
+            grade = effect(grade,"ColorCorrectionEffect","VoidTone",selected.grade)
+            bloom = effect(bloom,"BloomEffect","VoidGlow",selected.bloom)
+            if grade.Parent ~= lighting then grade.Parent=lighting end
+            if bloom.Parent ~= lighting then bloom.Parent=lighting end
+        end
+        if skySource and (not sky or sky.Parent ~= lighting) then
+            if sky then sky:Destroy() end
+            sky = skySource:Clone()
             sky.Parent = lighting
         end
-
-        table.clear(originalSkies)
-        status.Text = "Active: Default"
-    end
-
-    local function applyShader(preset)
-        local root = storage:FindFirstChild(
-            "DefaultLighting", true
-        )
-
-        local folder = root and root:FindFirstChild(preset[2])
-        local effects = folder and folder:FindFirstChild("Effects")
-        local template = effects and effects:FindFirstChild(preset[3])
-
-        if not template or not template:IsA("Sky") then
-            status.Text = "Unavailable: " .. preset[1]
-            return
+        if skySource then
+            for _,prop in ipairs({"SkyboxBk","SkyboxDn","SkyboxFt","SkyboxLf","SkyboxRt","SkyboxUp","StarCount","CelestialBodiesShown","SunTextureId","MoonTextureId"}) do
+                if sky[prop] ~= skySource[prop] then sky[prop]=skySource[prop] end
+            end
         end
-
-        local newSky = template:Clone()
-
+    end
+    local function check(child)
+        if child.Parent ~= lighting then return end
+        if skySource and child:IsA("Sky") and child ~= sky then
+            hidden[child] = true
+            child.Parent = nil
+        elseif selected and child ~= grade and child ~= bloom and
+            (child:IsA("ColorCorrectionEffect") or child:IsA("BloomEffect")) then
+            if saved[child] == nil then saved[child] = child.Enabled end
+            child.Enabled = false
+        end
+    end
+    local added = lighting.ChildAdded:Connect(check)
+    local function activate()
+        for _,child in ipairs(lighting:GetChildren()) do check(child) end
+        maintain()
+        if not bound then
+            bound = true
+            run:BindToRenderStep(key,Enum.RenderPriority.Last.Value+1,maintain)
+        end
+        status.Text = (selected and selected.name or "Game lighting") .. "  /  " .. (skyName or "Game sky")
+    end
+    local function restoreDefault()
+        if bound then run:UnbindFromRenderStep(key) end
+        bound,selected,skyName = false,nil,nil
+        if skySource then skySource:Destroy() skySource=nil end
+        if sky then sky:Destroy() sky=nil end
+        if grade then grade:Destroy() grade=nil end
+        if bloom then bloom:Destroy() bloom=nil end
+        for obj in pairs(hidden) do pcall(function() obj.Parent=lighting end) end
+        for obj,v in pairs(saved) do pcall(function() obj.Enabled=v end) end
+        for k,v in pairs(original) do lighting[k]=v end
+        table.clear(hidden)
+        table.clear(saved)
+        table.clear(original)
+        status.Text="Active: Default"
+    end
+    eA.ScreenGui.Destroying:Connect(function()
+        added:Disconnect()
         restoreDefault()
-
-        for _, sky in ipairs(lighting:GetChildren()) do
-            if sky:IsA("Sky") then
-                table.insert(originalSkies, sky)
-                sky.Parent = nil
+    end)
+    shaders:CreateButton({Name="Restore Default",Callback=restoreDefault}).LayoutOrder=2
+    shaders:CreateSection("Time & color").LayoutOrder=3
+    -- Name, hour, brightness, ambient, outdoor, tint, exposure, contrast, saturation, bloom
+    local looks = {
+        {"Midnight",0,1.25,rgb(54,63,103),rgb(82,98,139),rgb(195,216,255),-0.18,0.12,-0.12,0.24},
+        {"Morning",7.2,2.3,rgb(125,111,113),rgb(172,164,155),rgb(255,232,207),0.14,0.04,0.09,0.18},
+        {"Midday",12,3,rgb(128,131,142),rgb(170,177,189),rgb(255,255,251),0,0.08,0.12,0.06},
+        {"Peach Sunset",17.65,2.1,rgb(140,90,109),rgb(190,139,120),rgb(255,205,176),0.08,0.1,0.2,0.27},
+        {"Neon Violet",20.3,1.7,rgb(104,58,145),rgb(119,104,186),rgb(239,190,255),0.04,0.17,0.29,0.48},
+        {"Arctic Dawn",6.55,2,rgb(90,124,156),rgb(146,182,211),rgb(198,240,255),0.16,0.05,-0.22,0.19},
+        {"Emerald Dusk",18.45,1.6,rgb(52,106,104),rgb(98,160,153),rgb(185,255,225),0.02,0.14,0.17,0.25},
+        {"Film Noir",16,2.4,rgb(92,92,92),rgb(137,137,137),rgb(255,252,245),-0.07,0.28,-1,0.08}
+    }
+    for _,p in ipairs(looks) do
+        shaders:CreateButton({Name=p[1],Callback=function()
+            local light={ClockTime=p[2],Brightness=p[3],Ambient=p[4],OutdoorAmbient=p[5],ExposureCompensation=p[7],GlobalShadows=true}
+            if not selected then
+                for k in pairs(light) do original[k]=lighting[k] end
             end
-        end
-
-        activeSky = newSky
-        activeSky.Parent = lighting
-
-        status.Text = "Active: " .. preset[1]
+            selected={name=p[1],light=light,
+                grade={Enabled=true,TintColor=p[6],Contrast=p[8],Saturation=p[9],Brightness=0},
+                bloom={Enabled=true,Intensity=p[10],Size=25,Threshold=1.15}}
+            activate()
+        end}).LayoutOrder=4
     end
-
-    for _, preset in ipairs(presets) do
-        shaders:CreateButton({
-            Name = "Apply " .. preset[1],
-            Callback = function()
-                applyShader(preset)
+    shaders:CreateSection("Sky Presets").LayoutOrder=5
+    for _,p in ipairs(presets) do
+        shaders:CreateButton({Name="Apply "..p[1],Callback=function()
+            local root=storage:FindFirstChild("DefaultLighting",true)
+            local folder=root and root:FindFirstChild(p[2])
+            local effects=folder and folder:FindFirstChild("Effects")
+            local template=effects and effects:FindFirstChild(p[3])
+            if not template or not template:IsA("Sky") or not template.Archivable then
+                status.Text="Unavailable: "..p[1]
+                return
             end
-        })
+            if skySource then skySource:Destroy() end
+            if sky then sky:Destroy() sky=nil end
+            skySource,skyName=template:Clone(),p[1]
+            activate()
+        end})
     end
-
-    shaders:CreateButton({
-        Name = "Restore Default",
-        Callback = restoreDefault
-    })
-
-    eA.ScreenGui.Destroying:Connect(restoreDefault)
 end
 
 local fv=eA:CreateTab("Misc")
+do
+    local player=game:GetService("Players").LocalPlayer
+    local alias,watch
+    local originals=setmetatable({}, {__mode="k"})
+    fv:CreateSection("Name Changer • local only").LayoutOrder=-5
+    local box=Instance.new("TextBox")
+    box.Name="LocalAlias"
+    box.Size=UDim2.new(1,0,0,34)
+    box.ClearTextOnFocus=false
+    box.Text=""
+    box.PlaceholderText="Enter a display name"
+    box.PlaceholderColor3=Color3.fromRGB(185,160,210)
+    box.TextColor3=Color3.new(1,1,1)
+    box.BackgroundColor3=Color3.fromRGB(52,24,82)
+    box.Font=Enum.Font.Gotham
+    box.TextSize=14
+    box.LayoutOrder=-4
+    box.ZIndex=6
+    box.Parent=fv.Page
+    Instance.new("UICorner",box).CornerRadius=UDim.new(0,6)
+    local notice=fv:CreateLabel("Only visible on your screen")
+    notice.LayoutOrder=-1
+    local function update()
+        local char=player.Character
+        if not char or not alias then return end
+        local hum=char:FindFirstChildOfClass("Humanoid")
+        local function replace(obj,prop,value)
+            if obj[prop]==value then return end
+            originals[obj]={prop,obj[prop],value}
+            obj[prop]=value
+        end
+        local current=hum and hum.DisplayName
+        for _,key in ipairs({"StreetTag","RecordTag","SocialTag"}) do
+            local tag=char:FindFirstChild(key)
+            if tag then
+                for _,label in ipairs(tag:GetDescendants()) do
+                    if label:IsA("TextLabel") or label:IsA("TextButton") then
+                        local s=label.Text
+                        local raw=s:match("^%s*(.-)%s*$")
+                        local plain=raw:gsub("^@","")
+                        if plain~="" and (plain==player.Name or plain==player.DisplayName or plain==current) then
+                            replace(label,"Text",(raw:sub(1,1)=="@" and "@" or "")..alias)
+                        end
+                    end
+                end
+            end
+        end
+        if hum then replace(hum,"DisplayName",alias) end
+    end
+    local function reset()
+        if watch then watch:Disconnect() watch=nil end
+        alias=nil
+        for obj,data in pairs(originals) do
+            if obj.Parent and obj[data[1]]==data[3] then obj[data[1]]=data[2] end
+        end
+        table.clear(originals)
+    end
+    local function apply()
+        local value=box.Text:match("^%s*(.-)%s*$")
+        if value=="" or value:find("[%c<>]") or (utf8.len(value) or 99)>32 then
+            notice.Text="Use 1–32 characters without < or >"
+            return
+        end
+        reset()
+        alias=value
+        update()
+        notice.Text="Local name: "..alias
+        local elapsed=0
+        watch=game:GetService("RunService").Heartbeat:Connect(function(dt)
+            elapsed=elapsed+dt
+            if elapsed>=0.4 then elapsed=0 update() end
+        end)
+    end
+    box.FocusLost:Connect(function(enter) if enter then apply() end end)
+    fv:CreateButton({Name="Apply Name",Callback=apply}).LayoutOrder=-3
+    fv:CreateButton({Name="Reset Name",Callback=function()
+        reset()
+        box.Text=""
+        notice.Text="Original name restored"
+    end}).LayoutOrder=-2
+    eA.ScreenGui.Destroying:Connect(reset)
+end
 fv:CreateSection("Hub Controls")
 local fw=eA:CreateGuiToggleKeybind(nil)
 local fx=fv:CreateButton({Name="GUI Toggle Key: None",Callback=function()fw:BeginListening()end})
