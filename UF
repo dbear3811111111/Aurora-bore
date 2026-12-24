@@ -24,7 +24,7 @@ local function getRequestFunc()
 		(http and http.request),
 		(fluxus and fluxus.request)
 	}
-	for _, fn in ipairs(candidates) do
+	for _, fn in pairs(candidates) do
 		if typeof(fn) == "function" then return fn end
 	end
 	return nil
@@ -37,20 +37,23 @@ local function fetchAccessData()
 
 	local ok, res = pcall(function()
 		return requestFunc({
-			Url = GIST_URL .. "?t=" .. tostring(os.time()),
+			Url = GIST_URL .. "?t=" .. HttpService:GenerateGUID(false),
+            Headers = {["Cache-Control"]="no-cache"},
 			Method = "GET"
 		})
 	end)
 
 	if not ok or type(res) ~= "table" or not res.Body then return nil end
 
-	local success, data = pcall(function()
+	if res.Success == false or (res.StatusCode and tonumber(res.StatusCode) ~= 200) then return nil end
+    local success, data = pcall(function()
 		return HttpService:JSONDecode(res.Body)
 	end)
 
 	if not success or type(data) ~= "table" then return nil end
 
-	data.whitelisted = data.whitelisted or {}
+	if type(data.whitelisted) ~= "table" then return nil end
+    if data.blacklisted ~= nil and type(data.blacklisted) ~= "table" then return nil end
 	data.blacklisted = data.blacklisted or {}
 	return data
 end
@@ -69,25 +72,23 @@ end
 
 local hwid = getHWID()
 
--- ========== Auto-check on load ==========
-local data = fetchAccessData()
-
-if data then
-	if data.blacklisted[hwid] then
-		LocalPlayer:Kick("You are blacklisted.")
-		return
-	end
-
-	if data.whitelisted[hwid] then
-		_G.VOID_ACCESS_GRANTED = true
-		print("[VOID] Access granted (auto) – loading hub")
-		-- Skip the entire HWID GUI and continue to the hub
-	end
+_G.VOID_ACCESS_GRANTED = nil -- discard legacy approval, never use it for authorization
+local function decision(data)
+    if not data then return "offline" end
+    if data.blacklisted[hwid] then return "blocked" end
+    local entry = data.whitelisted[hwid]
+    if entry == nil or entry == false or entry == "" or entry == "false" then return "removed" end
+    return "approved"
 end
 
--- Only show the HWID GUI if we are NOT already granted
-if not _G.VOID_ACCESS_GRANTED then
-	local ScreenGui = Instance.new("ScreenGui")
+local function requestApproval(state)
+    if state == "blocked" then
+        LocalPlayer:Kick("You are blacklisted.")
+        return false
+    end
+    if state == "approved" then return true end
+    local granted, closed = false, false
+    local ScreenGui = Instance.new("ScreenGui")
 	ScreenGui.Name = "VOID_HWID"
 	ScreenGui.ResetOnSpawn = false
 	ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -134,7 +135,7 @@ if not _G.VOID_ACCESS_GRANTED then
 	Sub.Size = UDim2.new(1, -20, 0, 20)
 	Sub.Position = UDim2.new(0, 12, 0, 42)
 	Sub.BackgroundTransparency = 1
-	Sub.Text = "Send your Hardware ID to get whitelisted"
+	Sub.Text = state == "offline" and "Could not verify access. Try Check Access again." or "Copy your HWID and send it for approval."
 	Sub.TextColor3 = Color3.fromRGB(180, 140, 255)
 	Sub.TextSize = 12
 	Sub.Font = Enum.Font.Gotham
@@ -220,7 +221,9 @@ if not _G.VOID_ACCESS_GRANTED then
 		end)
 	end)
 
-	CloseBtn.MouseButton1Click:Connect(function()
+	ScreenGui.Destroying:Connect(function() closed = true end)
+    CloseBtn.MouseButton1Click:Connect(function()
+        closed = true
 		ScreenGui:Destroy()
 	end)
 
@@ -232,6 +235,7 @@ if not _G.VOID_ACCESS_GRANTED then
 		Status.TextColor3 = Color3.fromRGB(200, 180, 255)
 
 		local data = fetchAccessData()
+        if closed then return end
 
 		if not data then
 			Status.Text = "Failed to reach server. Try again."
@@ -248,12 +252,12 @@ if not _G.VOID_ACCESS_GRANTED then
 			return
 		end
 
-		if data.whitelisted[hwid] then
+		if decision(data) == "approved" then
 			Status.Text = "Access granted! Loading..."
 			Status.TextColor3 = Color3.fromRGB(100, 255, 140)
-			task.wait(0.8)
+			granted = true
 			ScreenGui:Destroy()
-			_G.VOID_ACCESS_GRANTED = true
+			
 		else
 			Status.Text = "Not whitelisted yet. Send your HWID."
 			Status.TextColor3 = Color3.fromRGB(255, 180, 80)
@@ -262,11 +266,11 @@ if not _G.VOID_ACCESS_GRANTED then
 		checking = false
 	end)
 
-	-- Wait until access is granted (only if GUI is shown)
-	while not _G.VOID_ACCESS_GRANTED do
-		task.wait(0.2)
-	end
+	while not granted and not closed do task.wait(0.2) end
+    return granted
 end
+
+if not requestApproval(decision(fetchAccessData())) then return end
 
 print("[VOID] Access granted – loading hub")
 -- ============================================================
@@ -1165,4 +1169,32 @@ do
 	end)
 
 	gu()
+end
+
+-- Suspend the window until a fresh whitelist result authorizes it.
+do
+    local gui = eA.ScreenGui
+    local alive = true
+    gui.Destroying:Connect(function() alive = false end)
+    task.spawn(function()
+        while alive do
+            task.wait(30)
+            if not alive then return end
+            local state = decision(fetchAccessData())
+            if not alive then return end
+            if state ~= "approved" then
+                local parent = gui.Parent
+                gui.Enabled = false
+                gui.Parent = nil
+                if not requestApproval(state) then
+                    pcall(function() eA:Destroy() end)
+                    if alive then gui:Destroy() end
+                    return
+                end
+                if not alive then return end
+                gui.Parent = parent
+                gui.Enabled = true
+            end
+        end
+    end)
 end
