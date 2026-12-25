@@ -325,7 +325,293 @@ local function findQBPad()
 	return nil
 end
 
-local Z do local aa=nil local ab=0 local ac=0.15 local function ad()local ae=g:FindFirstChild("Games")if ae then for _,af in ipairs(ae:GetChildren())do local ag=af:FindFirstChild("Replicated")if ag then for _,ah in ipairs(ag:GetDescendants())do if ah:IsA("BasePart")and ah.Name=="Football"then return ah end end end end end local ai=g:FindFirstChild("MiniGames")if ai then for _,aj in ipairs(ai:GetChildren())do local ak=aj:FindFirstChild("Replicated")if ak then for _,al in ipairs(ak:GetDescendants())do if al:IsA("BasePart")and al.Name=="Football"then return al end end end end end local am=g:FindFirstChild("ParkMap")if am then local an=am:FindFirstChild("Replicated")if an then local ao=an:FindFirstChild("Fields")if ao then for _,ap in ipairs(ao:GetChildren())do local aq=ap:FindFirstChild("Replicated")if aq then local ar=aq:FindFirstChild("Football")if ar and ar:IsA("BasePart")then return ar end end end end end end local as=g:FindFirstChild("ParkMatchMap")if as then local at=as:FindFirstChild("Replicated")if at then local au=at:FindFirstChild("Fields")if au then local av=au:FindFirstChild("MatchField")if av then local aw=av:FindFirstChild("Replicated")if aw then local ax=aw:FindFirstChild("Football")if ax and ax:IsA("BasePart")then return ax end end end end end end return nil end Z=function()local ay=os.clock()if aa and aa.Parent then return aa end if(ay-ab)<ac then return aa end aa=ad()ab=ay return aa end end local function az(aA)if not aA then return false end return aA.AssemblyLinearVelocity.Magnitude>2 end local function aB(aC)if not aC then return false end local aD=k.Character if not aD then return false end local aE=aC.Parent while aE do if aE==aD then return true end if aE==g then return false end aE=aE.Parent end return false end local function aF(aG)if not aG or not X then return end if not az(aG)then return end local aH=aG.AssemblyLinearVelocity local aI=aH.Magnitude local aJ=R if U then if aI>80 then aJ=12 elseif aI>50 then aJ=8 elseif aI>25 then aJ=5 else aJ=3 end end local aK=(aI>0)and(aH.Unit*aJ)or Vector3.new(0,0,0)local aL=aG.Position+aK+Vector3.new(0,3,0)if(aL-X.Position).Magnitude>T then return end local aM=(aG.Position-X.Position).Unit X.CFrame=X.CFrame:Lerp(CFrame.new(aL,aL+aM),S)end local aN=0 local aO=1/60 e.Heartbeat:Connect(function(aP)if not(Q and P)then return end aN=aN+aP if aN<aO then return end aN=0 if not X then return end local aQ=Z()if not aQ then return end if aB(aQ)then return end if not az(aQ)then return end aF(aQ)end)d.InputBegan:Connect(function(aR,aS)if aS then return end if aR.UserInputType==Enum.UserInputType.MouseButton1 or aR.KeyCode==Enum.KeyCode.ButtonR2 then if P then Q=true end end end)d.InputEnded:Connect(function(aT)if aT.UserInputType==Enum.UserInputType.MouseButton1 or aT.KeyCode==Enum.KeyCode.ButtonR2 then Q=false end end)local function aU()local aV=k.Character local aW=aV and aV:FindFirstChildOfClass("Humanoid")if aW then aW.WalkSpeed=n end end local function aX()m=false if o then o:Disconnect()o=nil end if p then p:Disconnect()p=nil end local aY=k.Character local aZ=aY and aY:FindFirstChildOfClass("Humanoid")if aZ then aZ.WalkSpeed=16 end end local function a_0()aX()m=true aU()local a_1=k.Character local a_2=a_1 and a_1:FindFirstChildOfClass("Humanoid")if a_2 then o=a_2:GetPropertyChangedSignal("WalkSpeed"):Connect(function()if m then a_2.WalkSpeed=n end end)end p=k.CharacterAdded:Connect(function(a_3)local a_4=a_3:WaitForChild("Humanoid")if m then a_4.WalkSpeed=n if o then o:Disconnect()end o=a_4:GetPropertyChangedSignal("WalkSpeed"):Connect(function()if m then a_4.WalkSpeed=n end end)end end)end local function a_5()local a_6=k.Character return a_6 and a_6:FindFirstChildOfClass("Humanoid")end local function a_7()local a_8=a_5()if not a_8 then return end if D[a_8]==nil then D[a_8]=a_8.HipHeight end if B then a_8.HipHeight=D[a_8]+C end end local function a_9()B=false if E then E:Disconnect()E=nil end if F then F:Disconnect()F=nil end local a__=a_5()if a__ and D[a__]~=nil then a__.HipHeight=D[a__]end end local function b0()a_9()B=true a_7()local b1=a_5()if b1 then E=b1:GetPropertyChangedSignal("HipHeight"):Connect(function()if B then b1.HipHeight=D[b1]+C end end)end F=k.CharacterAdded:Connect(function(b2)local b3=b2:WaitForChild("Humanoid")if B then if D[b3]==nil then D[b3]=b3.HipHeight end b3.HipHeight=D[b3]+C if E then E:Disconnect()end E=b3:GetPropertyChangedSignal("HipHeight"):Connect(function()if B then b3.HipHeight=D[b3]+C end end)end end)end local function b4(b5)if b5~=k and b5.Character then local b6=b5.Character:FindFirstChild("HumanoidRootPart")if b6 then if q then b6.Size=Vector3.new(r,r,r)b6.Transparency=s b6.BrickColor=BrickColor.new("Really red")b6.Material=Enum.Material.Neon b6.CanCollide=true else b6.Size=Vector3.new(2,2,1)b6.Transparency=1 b6.Material=Enum.Material.Plastic b6.CanCollide=false end end end end local function b7()for _,b8 in ipairs(a:GetPlayers())do b4(b8)end end local function b9()q=false b7()end local function ba()local bb={}local bc=k.Name local bd=tostring(k.UserId)local function be(bf)if not bf then return end for _,bg in ipairs(bf:GetChildren())do if bg.Name==bc or bg.Name==bd then if bg:IsA("BasePart")then table.insert(bb,bg)end for _,bh in ipairs(bg:GetDescendants())do if bh:IsA("BasePart")then table.insert(bb,bh)end end end end end local bi=workspace:FindFirstChild("Games")if bi then for _,bj in ipairs(bi:GetChildren())do local bk=bj:FindFirstChild("Replicated")if bk then be(bk:FindFirstChild("Hitboxes"))end end end local bl=workspace:FindFirstChild("MiniGames")if bl then for _,bm in ipairs(bl:GetChildren())do local bn=bm:FindFirstChild("Replicated")if bn then be(bn:FindFirstChild("Hitboxes"))end end end local bo=workspace:FindFirstChild("ParkMap")if bo then for _,bp in ipairs(bo:GetChildren())do local bq=bp:FindFirstChild("Replicated")if bq then be(bq:FindFirstChild("Hitboxes"))end end end return bb end local function br()local bs=os.clock()if y and(bs-z)<1 then local bt=true for _,bu in ipairs(y)do if not bu or not bu.Parent then bt=false break end end if bt then return y end end y=ba()z=bs return y end local function bv()for _,bw in ipairs(br())do if not x[bw]then x[bw]={Size=bw.Size,Transparency=bw.Transparency}end bw.Size=Vector3.new(v,v,v)bw.Transparency=w end end local function bx()for by,bz in pairs(x)do if by and by.Parent then by.Size=bz.Size by.Transparency=bz.Transparency end end table.clear(x)y=nil z=0 end local function bA()local bB=k.Character local bC=bB and bB:FindFirstChild("HumanoidRootPart")if not bC then return nil end local bD=nil local bE=math.huge for _,bF in ipairs(a:GetPlayers())do if bF~=k then local bG=bF.Character local bH=bG and bG:FindFirstChild("HumanoidRootPart")local bI=bG and bG:FindFirstChild("Head")if bH and bI then local bJ=(bC.Position-bH.Position).Magnitude if bJ<=I and bJ<bE then bE=bJ bD=bF end end end end return bD end local function bK()J=nil end local function bL()if not G then return end local bM=k.Character local bN=bM and bM:FindFirstChild("HumanoidRootPart")if not bN then return end if not J or not J.Character or not J.Character:FindFirstChild("Head")then J=bA()end if not J then return end local bO=J.Character:FindFirstChild("HumanoidRootPart")local bP=J.Character:FindFirstChild("Head")if not bO or not bP then J=nil return end local bQ=(bN.Position-bO.Position).Magnitude if bQ>I then J=bA()if not J then return end bO=J.Character and J.Character:FindFirstChild("HumanoidRootPart")bP=J.Character and J.Character:FindFirstChild("Head")if not bO or not bP then J=nil return end end local bR=bP.Position+Vector3.new(0,1.6,0)local bS=bR-bN.Position local bT=bS.Magnitude if bT>0.05 then local bU=math.clamp(H/10,0,1)local bV=8+(H*4)local bW=bS.Unit*math.min(bT*bV,bV)local bX=bN.AssemblyLinearVelocity bN.AssemblyLinearVelocity=Vector3.new(bX.X+(bW.X-bX.X)*bU,bX.Y,bX.Z+(bW.Z-bX.Z)*bU)end end K=e.Heartbeat:Connect(bL)local function bY(bZ)if not bZ or not bZ:IsA("BasePart")then return false end local b_=bZ.Name:lower()return b_:find("ball")or b_:find("football")or b_:find("pigskin")end local function c0(c1)if not L or not c1 or not c1.Parent then return end if N[c1]then return end local c2=c1.AssemblyLinearVelocity if c2.Magnitude<35 then return end c1.AssemblyLinearVelocity=c2*M N[c1]=true task.delay(4,function()N[c1]=nil end)end O=e.Heartbeat:Connect(function()if not L then return end local c3={}local function c4(c5)if not c5 then return end for _,c6 in ipairs(c5:GetChildren())do if bY(c6)then table.insert(c3,c6)end end end c4(workspace)c4(workspace:FindFirstChild("Balls"))c4(workspace:FindFirstChild("Football"))c4(workspace:FindFirstChild("Game"))local c7=workspace:FindFirstChild("Games")if c7 then for _,c8 in ipairs(c7:GetChildren())do c4(c8)local c9=c8:FindFirstChild("Replicated")if c9 then c4(c9)end end end for _,ca in ipairs(c3)do c0(ca)end end)workspace.DescendantAdded:Connect(function(cb)if L and bY(cb)then task.wait(0.05)c0(cb)end end)
+local Z do local aa=nil local ab=0 local ac=0.15 local function ad()local ae=g:FindFirstChild("Games")if ae then for _,af in ipairs(ae:GetChildren())do local ag=af:FindFirstChild("Replicated")if ag then for _,ah in ipairs(ag:GetDescendants())do if ah:IsA("BasePart")and ah.Name=="Football"then return ah end end end end end local ai=g:FindFirstChild("MiniGames")if ai then for _,aj in ipairs(ai:GetChildren())do local ak=aj:FindFirstChild("Replicated")if ak then for _,al in ipairs(ak:GetDescendants())do if al:IsA("BasePart")and al.Name=="Football"then return al end end end end end local am=g:FindFirstChild("ParkMap")if am then local an=am:FindFirstChild("Replicated")if an then local ao=an:FindFirstChild("Fields")if ao then for _,ap in ipairs(ao:GetChildren())do local aq=ap:FindFirstChild("Replicated")if aq then local ar=aq:FindFirstChild("Football")if ar and ar:IsA("BasePart")then return ar end end end end end end local as=g:FindFirstChild("ParkMatchMap")if as then local at=as:FindFirstChild("Replicated")if at then local au=at:FindFirstChild("Fields")if au then local av=au:FindFirstChild("MatchField")if av then local aw=av:FindFirstChild("Replicated")if aw then local ax=aw:FindFirstChild("Football")if ax and ax:IsA("BasePart")then return ax end end end end end end return nil end Z=function()local ay=os.clock()if aa and aa.Parent then return aa end if(ay-ab)<ac then return aa end aa=ad()ab=ay return aa end end local function az(aA)if not aA then return false end return aA.AssemblyLinearVelocity.Magnitude>2 end local function aB(aC)if not aC then return false end local aD=k.Character if not aD then return false end local aE=aC.Parent while aE do if aE==aD then return true end if aE==g then return false end aE=aE.Parent end return false end local function aF(aG)if not aG or not X then return end if not az(aG)then return end local aH=aG.AssemblyLinearVelocity local aI=aH.Magnitude local aJ=R if U then if aI>80 then aJ=12 elseif aI>50 then aJ=8 elseif aI>25 then aJ=5 else aJ=3 end end local aK=(aI>0)and(aH.Unit*aJ)or Vector3.new(0,0,0)local aL=aG.Position+aK+Vector3.new(0,3,0)if(aL-X.Position).Magnitude>T then return end local aM=(aG.Position-X.Position).Unit X.CFrame=X.CFrame:Lerp(CFrame.new(aL,aL+aM),S)end local aN=0 local aO=1/60 e.Heartbeat:Connect(function(aP)if not(Q and P)then return end aN=aN+aP if aN<aO then return end aN=0 if not X then return end local aQ=Z()if not aQ then return end if aB(aQ)then return end if not az(aQ)then return end aF(aQ)end)d.InputBegan:Connect(function(aR,aS)if aS then return end if aR.UserInputType==Enum.UserInputType.MouseButton1 or aR.KeyCode==Enum.KeyCode.ButtonR2 then if P then Q=true end end end)d.InputEnded:Connect(function(aT)if aT.UserInputType==Enum.UserInputType.MouseButton1 or aT.KeyCode==Enum.KeyCode.ButtonR2 then Q=false end end)local function aU()local aV=k.Character local aW=aV and aV:FindFirstChildOfClass("Humanoid")if aW then aW.WalkSpeed=n end end local function aX()m=false if o then o:Disconnect()o=nil end if p then p:Disconnect()p=nil end local aY=k.Character local aZ=aY and aY:FindFirstChildOfClass("Humanoid")if aZ then aZ.WalkSpeed=16 end end local function a_0()aX()m=true aU()local a_1=k.Character local a_2=a_1 and a_1:FindFirstChildOfClass("Humanoid")if a_2 then o=a_2:GetPropertyChangedSignal("WalkSpeed"):Connect(function()if m then a_2.WalkSpeed=n end end)end p=k.CharacterAdded:Connect(function(a_3)local a_4=a_3:WaitForChild("Humanoid")if m then a_4.WalkSpeed=n if o then o:Disconnect()end o=a_4:GetPropertyChangedSignal("WalkSpeed"):Connect(function()if m then a_4.WalkSpeed=n end end)end end)end local function a_5()local a_6=k.Character return a_6 and a_6:FindFirstChildOfClass("Humanoid")end local function a_7()local a_8=a_5()if not a_8 then return end if D[a_8]==nil then D[a_8]=a_8.HipHeight end if B then a_8.HipHeight=D[a_8]+C end end local function a_9()B=false if E then E:Disconnect()E=nil end if F then F:Disconnect()F=nil end local a__=a_5()if a__ and D[a__]~=nil then a__.HipHeight=D[a__]end end local function b0()a_9()B=true a_7()local b1=a_5()if b1 then E=b1:GetPropertyChangedSignal("HipHeight"):Connect(function()if B then b1.HipHeight=D[b1]+C end end)end F=k.CharacterAdded:Connect(function(b2)local b3=b2:WaitForChild("Humanoid")if B then if D[b3]==nil then D[b3]=b3.HipHeight end b3.HipHeight=D[b3]+C if E then E:Disconnect()end E=b3:GetPropertyChangedSignal("HipHeight"):Connect(function()if B then b3.HipHeight=D[b3]+C end end)end end)end local function b4(b5)if b5~=k and b5.Character then local b6=b5.Character:FindFirstChild("HumanoidRootPart")if b6 then if q then b6.Size=Vector3.new(r,r,r)b6.Transparency=s b6.BrickColor=BrickColor.new("Really red")b6.Material=Enum.Material.Neon b6.CanCollide=true else b6.Size=Vector3.new(2,2,1)b6.Transparency=1 b6.Material=Enum.Material.Plastic b6.CanCollide=false end end end end local function b7()for _,b8 in ipairs(a:GetPlayers())do b4(b8)end end local function b9()q=false b7()end local function ba()local bb={}local bc=k.Name local bd=tostring(k.UserId)local function be(bf)if not bf then return end for _,bg in ipairs(bf:GetChildren())do if bg.Name==bc or bg.Name==bd then if bg:IsA("BasePart")then table.insert(bb,bg)end for _,bh in ipairs(bg:GetDescendants())do if bh:IsA("BasePart")then table.insert(bb,bh)end end end end end local bi=workspace:FindFirstChild("Games")if bi then for _,bj in ipairs(bi:GetChildren())do local bk=bj:FindFirstChild("Replicated")if bk then be(bk:FindFirstChild("Hitboxes"))end end end local bl=workspace:FindFirstChild("MiniGames")if bl then for _,bm in ipairs(bl:GetChildren())do local bn=bm:FindFirstChild("Replicated")if bn then be(bn:FindFirstChild("Hitboxes"))end end end local bo=workspace:FindFirstChild("ParkMap")if bo then for _,bp in ipairs(bo:GetChildren())do local bq=bp:FindFirstChild("Replicated")if bq then be(bq:FindFirstChild("Hitboxes"))end end end return bb end local function br()local bs=os.clock()if y and(bs-z)<1 then local bt=true for _,bu in ipairs(y)do if not bu or not bu.Parent then bt=false break end end if bt then return y end end y=ba()z=bs return y end local function bv()for _,bw in ipairs(br())do if not x[bw]then x[bw]={Size=bw.Size,Transparency=bw.Transparency}end bw.Size=Vector3.new(v,v,v)bw.Transparency=w end end local function bx()for by,bz in pairs(x)do if by and by.Parent then by.Size=bz.Size by.Transparency=bz.Transparency end end table.clear(x)y=nil z=0 end local function bA()local bB=k.Character local bC=bB and bB:FindFirstChild("HumanoidRootPart")if not bC then return nil end local bD=nil local bE=math.huge for _,bF in ipairs(a:GetPlayers())do if bF~=k then local bG=bF.Character local bH=bG and bG:FindFirstChild("HumanoidRootPart")local bI=bG and bG:FindFirstChild("Head")if bH and bI then local bJ=(bC.Position-bH.Position).Magnitude if bJ<=I and bJ<bE then bE=bJ bD=bF end end end end return bD end 
+local stickyWalker,stickyBase,stickySet
+local walkX,walkZ=0,0
+local function stopWalking()
+ walkX,walkZ=0,0
+ local h=stickyWalker
+ if h and h.Parent then
+  h:Move(Vector3.new(0,0,0),false)
+  if not m and stickySet and h.WalkSpeed==stickySet then h.WalkSpeed=stickyBase end
+ end
+ stickyWalker,stickyBase,stickySet=nil,nil,nil
+end
+local headHold,walkedOff,releaseTime
+local function restoreHeadPose()
+ local hold=headHold
+ if not hold then return end
+ if hold.listener then hold.listener:Disconnect() end
+ if hold.standard then local asset=hold.standard task.delay(.25,function()asset:Destroy()end) end
+ if hold.idleTrack then
+  local tr=hold.idleTrack
+  pcall(function() tr:Stop(.16) end)
+  task.delay(.2,function() pcall(function() tr:Destroy() end) end)
+ end
+ for joint,base in pairs(hold.poseJoints or {}) do
+  if joint.Parent then joint.C0=base end
+ end
+ for track,weight in pairs(hold.muted or {}) do
+  pcall(function()
+   if track.IsPlaying and track.WeightTarget<=.002 then track:AdjustWeight(weight,.09) end
+  end)
+ end
+ headHold=nil
+end
+local idleMemory={standard=true,offset=0,settle=.24}
+function idleMemory.watch(h)
+ if idleMemory.h==h then return end
+ if idleMemory.conn then idleMemory.conn:Disconnect() idleMemory.conn=nil end
+ idleMemory.h=nil idleMemory.source=nil
+ if not h or not h.FindFirstChildOfClass then return end
+ local animator=h:FindFirstChildOfClass("Animator")
+ if not animator then return end
+ idleMemory.h=h
+ local function remember(track)
+  local anim=track.Animation
+  if not anim or anim.AnimationId=="" or (headHold and headHold.idleTrack==track) then return end
+  local name=string.lower(track.Name.." "..anim.Name.." "..(anim.Parent and anim.Parent.Name or ""))
+  if name:find("idle",1,true) or name:find("stand",1,true) then idleMemory.source=anim end
+ end
+ for _,track in ipairs(animator:GetPlayingAnimationTracks()) do remember(track) end
+ idleMemory.conn=animator.AnimationPlayed:Connect(remember)
+end
+local function quietHeadPose(h,hold)
+ local animator=h:FindFirstChildOfClass("Animator")
+ local char=h.Parent
+ hold.muted={}
+ hold.poseTime=0
+ hold.poseJoints={}
+ if not animator then return end
+ local source=idleMemory.source
+ local function quiet(track)
+  if headHold~=hold or track==hold.idleTrack then return end
+  local anim=track.Animation
+  local name=string.lower(track.Name.." "..(anim and anim.Name or "").." "..(anim and anim.Parent and anim.Parent.Name or ""))
+  if name:find("idle",1,true) or name:find("stand",1,true) or track.Priority==Enum.AnimationPriority.Idle then
+   hold.nativeIdle=track
+   source=source or anim
+   return
+  end
+  if name:find("walk",1,true) or name:find("run",1,true) or name:find("sprint",1,true) or name:find("jog",1,true) then
+   hold.muted[track]=math.max(.01,track.WeightTarget)
+   track:AdjustWeight(.001,.12)
+  end
+ end
+ hold.listener=animator.AnimationPlayed:Connect(quiet)
+ for _,track in ipairs(animator:GetPlayingAnimationTracks()) do quiet(track) end
+ local animate=char:FindFirstChild("Animate")
+ local idle=animate and (animate:FindFirstChild("idle") or animate:FindFirstChild("Idle"))
+ if not source and idle then source=idle:IsA("Animation") and idle or idle:FindFirstChildWhichIsA("Animation",true) or source end
+ if idleMemory.standard or not source or source.AnimationId=="" then
+  local standard=Instance.new("Animation")
+  standard.Name="StandingIdle"
+  standard.AnimationId=h.RigType==Enum.HumanoidRigType.R6 and "rbxassetid://180435571" or "rbxassetid://507766666"
+  source=standard
+  hold.standard=standard
+ end
+ if source and source.AnimationId~="" then
+  pcall(function()
+   local tr=animator:LoadAnimation(source)
+   if headHold~=hold then tr:Destroy() return end
+   hold.idleTrack=tr
+   tr.Priority=Enum.AnimationPriority.Movement
+   tr.Looped=true
+   tr:Play(.2,1,1)
+  end)
+ end
+end
+local function balancePose(hold,char,dt)
+ hold.poseTime=hold.poseTime+dt
+ local t=hold.poseTime
+ local tr=hold.idleTrack
+ local idle=hold.nativeIdle
+ local playing=(tr and tr.IsPlaying and tr.Length>0) or (idle and idle.IsPlaying and idle.WeightCurrent>.1 and idle.Speed~=0)
+ if playing then
+  for joint,base in pairs(hold.poseJoints) do
+   if joint.Parent then joint.C0=base end
+   hold.poseJoints[joint]=nil
+  end
+  hold.poseParts=nil
+  return
+ end
+ if not hold.poseParts then
+  local parts={}
+  hold.poseParts=parts
+  for _,joint in ipairs(char:GetDescendants()) do
+   if joint:IsA("Motor6D") then
+    local name=joint.Name:gsub(" ","")
+    if name=="Waist" or name=="RootJoint" or name=="Neck" or name=="LeftShoulder" or name=="RightShoulder" then
+     parts[name]=joint hold.poseJoints[joint]=joint.C0
+    end
+   end
+  end
+ end
+ local strength=math.min(1,t*3)
+ local breath=math.sin(t*1.95)*strength
+ local sway=math.sin(t*1.18)*strength
+ local function tilt(joint,x,y,z)
+  if joint and joint.Parent then joint.C0=hold.poseJoints[joint]*CFrame.Angles(x,y,z) end
+ end
+ local parts=hold.poseParts
+ tilt(parts.Waist or parts.RootJoint,.019*breath,.022*sway,.025*sway)
+ tilt(parts.Neck,-.014*breath,.05*math.sin(t*.88)*strength,-.018*sway)
+ tilt(parts.LeftShoulder,.034*breath,.014*sway,-.045*strength-.016*breath)
+ tilt(parts.RightShoulder,-.034*breath,-.014*sway,.045*strength+.016*breath)
+end
+local function bK()
+ restoreHeadPose()
+ J=nil
+ stopWalking()
+end
+local jumpGate={air=false}
+function jumpGate.watch(h)
+ idleMemory.watch(h)
+ if jumpGate.h==h then return end
+ if jumpGate.conn then jumpGate.conn:Disconnect() jumpGate.conn=nil end
+ restoreHeadPose() walkedOff=nil
+ jumpGate.h=h
+ jumpGate.air=false
+ if not h then return end
+ local function stateChanged(_,state)
+  if jumpGate.h~=h then return end
+  if state==Enum.HumanoidStateType.Jumping then jumpGate.air=true
+  elseif state~=Enum.HumanoidStateType.Freefall then jumpGate.air=false end
+ end
+ stateChanged(nil,h:GetState())
+ jumpGate.conn=h.StateChanged:Connect(stateChanged)
+end
+function jumpGate.support(char,root,h)
+ local params=jumpGate.params
+ if not params then
+  params=RaycastParams.new()
+  params.FilterType=Enum.RaycastFilterType.Exclude
+  params.RespectCanCollide=true
+  jumpGate.params=params
+ end
+ if jumpGate.char~=char then params.FilterDescendantsInstances={char} jumpGate.char=char end
+ local height=root.Size.Y*.5+h.HipHeight
+ if h.RigType==Enum.HumanoidRigType.R6 then
+  local leg=char:FindFirstChild("Left Leg")
+  height=height+(leg and leg.Size.Y or 2)
+ end
+ local hit=workspace:Raycast(root.Position,Vector3.new(0,-height-.32,0),params)
+ if not hit or hit.Instance.Name~="Head" or hit.Normal.Y<.45 or math.abs(hit.Distance-height)>.33 then return nil end
+ local owner=a:GetPlayerFromCharacter(hit.Instance.Parent)
+ if owner and owner~=k then return owner,hit.Instance,height end
+end
+function idleMemory.center(hold,goal,current,dt)
+ if not hold.entry then return goal end
+ local entry=hold.entry
+ if not entry.offset then entry.offset=current-goal end
+ entry.elapsed=math.min(entry.duration,entry.elapsed+dt)
+ if entry.elapsed>=entry.duration then hold.entry=nil return goal end
+ local t=entry.elapsed/entry.duration
+ return goal+entry.offset*((1-t)*(1-t)*(1+2*t))
+end
+local function bL(dt)
+ if not G then return end
+ local char=k.Character
+ local root=char and char:FindFirstChild("HumanoidRootPart")
+ local h=char and char:FindFirstChildOfClass("Humanoid")
+ if not root or not h or h.Health<=0 or h.Sit or H<=0 then jumpGate.watch(nil) bK() return end
+ if stickyWalker and stickyWalker~=h then bK() end
+ jumpGate.watch(h)
+ local state=h:GetState()
+ local jumping=state==Enum.HumanoidStateType.Jumping or
+  (jumpGate.air and state==Enum.HumanoidStateType.Freefall and h.FloorMaterial==Enum.Material.Air)
+ if not headHold then
+  local owner,head,height=jumpGate.support(char,root,h)
+  if walkedOff then
+   releaseTime=releaseTime-dt if owner==walkedOff or releaseTime>0 then return end
+   walkedOff=nil
+  end
+  if owner and state~=Enum.HumanoidStateType.Jumping then
+   stopWalking()
+   J=owner
+   headHold={head=head,height=height,x=0,z=0,grace=.12,entry={elapsed=0,duration=idleMemory.settle}}
+   quietHeadPose(h,headHold)
+   jumpGate.air=false
+  elseif not jumping then bK() return end
+ end
+ if headHold then
+  local hold=headHold
+  local head=hold.head
+  local target=J and J.Character
+  local alive=target and target:FindFirstChildOfClass("Humanoid")
+  if not target or head.Parent~=target or not alive or alive.Health<=0 then
+   jumpGate.air=false bK() return
+  end
+  local input=h.MoveDirection
+  local step=math.min(dt,.05)
+  hold.grace=math.max(0,hold.grace-step)
+  if input.Magnitude<.15 then
+   hold.grace=0 hold.x=0 hold.z=0
+  elseif hold.grace==0 then
+   local stride=math.clamp(h.WalkSpeed,8,20)*step
+   hold.x=hold.x+input.X*stride
+   hold.z=hold.z+input.Z*stride
+  end
+  local edge=math.max(head.Size.X,head.Size.Z)*.5+.38
+  local leaving=hold.x*hold.x+hold.z*hold.z>=edge*edge
+  local pos=head.Position
+  local goal=Vector3.new(pos.X+hold.x,pos.Y+head.Size.Y*.5+hold.height+idleMemory.offset,pos.Z+hold.z)
+  if not leaving then goal=idleMemory.center(hold,goal,root.Position,step) end
+  root.CFrame=root.CFrame+(goal-root.Position)
+  if leaving then
+   walkedOff=J releaseTime=.35 jumpGate.air=false bK()
+   return
+  end
+  h:Move(Vector3.new(0,0,0),false)
+  balancePose(hold,char,step)
+  for track in pairs(hold.muted or {}) do
+   if not track.IsPlaying then hold.muted[track]=nil
+   elseif track.WeightTarget>.002 then
+    hold.muted[track]=track.WeightTarget
+    track:AdjustWeight(.001,0)
+   end
+  end
+  root.AssemblyLinearVelocity=Vector3.new(0,0,0)
+  return
+ end
+ local target=J and J.Character
+ local other=target and target:FindFirstChild("HumanoidRootPart")
+ if not other or (other.Position-root.Position).Magnitude>I then
+  if not jumping then bK() return end
+  J=bA()
+  target=J and J.Character
+  other=target and target:FindFirstChild("HumanoidRootPart")
+ end
+ local alive=target and target:FindFirstChildOfClass("Humanoid")
+ if not other or not alive or alive.Health<=0 then bK() return end
+ local offset=other.Position-root.Position
+ local flat=Vector3.new(offset.X,0,offset.Z)
+ local distance=flat.Magnitude
+ if distance<=(stickyWalker and .12 or .23) then stopWalking() return end
+ stickyWalker=h
+ if m then
+  stickyBase,stickySet=nil,nil
+ else
+  if not stickySet or h.WalkSpeed~=stickySet then stickyBase=h.WalkSpeed end
+  if stickyBase<=0 then stopWalking() return end
+  stickySet=math.max(stickyBase,math.min(32,18+2*H))
+  if h.WalkSpeed~=stickySet then h.WalkSpeed=stickySet end
+ end
+ local speed=math.max(1,h.WalkSpeed)
+ local desired=math.min(speed,math.sqrt(2*48*math.max(0,distance-.12)))
+ local dx=flat.X/distance*desired-walkX
+ local dz=flat.Z/distance*desired-walkZ
+ local change=math.sqrt(dx*dx+dz*dz)
+ local braking=walkX*dx+walkZ*dz<0
+ local step=math.min(1,(braking and 62 or 42)*math.min(dt,.05)/math.max(.001,change))
+ walkX=walkX+dx*step
+ walkZ=walkZ+dz*step
+ h:Move(Vector3.new(walkX/speed,0,walkZ/speed),false)
+end
+local stickyBinding="VOID_WalkAfterInput"
+e:UnbindFromRenderStep(stickyBinding)
+e:BindToRenderStep(stickyBinding,Enum.RenderPriority.Input.Value+1,bL)
+local function bY(bZ)if not bZ or not bZ:IsA("BasePart")then return false end local b_=bZ.Name:lower()return b_:find("ball")or b_:find("football")or b_:find("pigskin")end local function c0(c1)if not L or not c1 or not c1.Parent then return end if N[c1]then return end local c2=c1.AssemblyLinearVelocity if c2.Magnitude<35 then return end c1.AssemblyLinearVelocity=c2*M N[c1]=true task.delay(4,function()N[c1]=nil end)end O=e.Heartbeat:Connect(function()if not L then return end local c3={}local function c4(c5)if not c5 then return end for _,c6 in ipairs(c5:GetChildren())do if bY(c6)then table.insert(c3,c6)end end end c4(workspace)c4(workspace:FindFirstChild("Balls"))c4(workspace:FindFirstChild("Football"))c4(workspace:FindFirstChild("Game"))local c7=workspace:FindFirstChild("Games")if c7 then for _,c8 in ipairs(c7:GetChildren())do c4(c8)local c9=c8:FindFirstChild("Replicated")if c9 then c4(c9)end end end for _,ca in ipairs(c3)do c0(ca)end end)workspace.DescendantAdded:Connect(function(cb)if L and bY(cb)then task.wait(0.05)c0(cb)end end)
 local function buildVoid()
 local run=game:GetService("RunService")
 local input=game:GetService("UserInputService")
@@ -343,7 +629,7 @@ local function read(file)
  if ok and type(v)=="table" then return v end
 end
 local function defaults()
- return {quick={"Shaders","Special","Themes"},accent="9950FF",secondary="471284",gradient=true,background="Obsidian",wallStars={},wallZoom=100,wallX=0,wallY=0,wallDim=24,wallBlur=0,wallFPS=60,blendGIF=false,wallSpeed=1,wallAccent=false,rotateWall=false,wallMinutes=5,economy=false,image="",scale=1,motion=true,floatSignal=true,alerts=true,water=true,wx=-1,wy=-1,compact=true,recent={},corner="Bottom center",parallax=true,keys=false,bind="RightShift",stars={},x=.5,y=.5,kx=.87,ky=.52}
+ return {quick={"Shaders","Special","Themes"},accent="9950FF",secondary="471284",gradient=true,background="Obsidian",wallStars={},wallZoom=100,wallX=0,wallY=0,wallDim=24,wallBlur=0,showLauncher=true,wallFPS=60,blendGIF=false,wallSpeed=1,wallAccent=false,rotateWall=false,wallMinutes=5,economy=false,image="",scale=1,motion=true,floatSignal=true,alerts=true,water=true,wx=-1,wy=-1,compact=true,recent={},corner="Bottom center",parallax=true,keys=false,bind="RightShift",stars={},x=.5,y=.5,kx=.87,ky=.52}
 end
 local p=defaults()
 if disk then
@@ -657,14 +943,14 @@ button(dialog,"Confirm",xy(193,98),xy(164,40),rgb(98,76,145),function() modal.Vi
 local function confirm(msg,fn) question.Text=msg confirmAction=fn modal.Visible=true end
 local opened=true
 local launcher=button(gui,"◈",xy(10,62),xy(44,44),card)
-launcher.TextSize=24 launcher.Visible=false
+launcher.Name="FloatingDiamond" launcher.TextSize=24 launcher.Visible=false
 hud.launcher=launcher
 local function toggle()
  if art.full then art.preview(false) return end
  if hub.closeFinder then hub.closeFinder() end
  if modal.Visible then return end
  opened=not opened
- launcher.Visible=not opened
+ launcher.Visible=not opened and (p.showLauncher or p.bind=="Unknown" or p.bind=="None")
  if opened then
   main.Visible=true position()
   local target=main.Position main.Position=target+xy(0,14) tween(main,{Position=target})
@@ -1667,6 +1953,7 @@ settings:CreateLabel(disk and "Interface preferences save automatically." or "Se
 local zoom=settings:CreateSlider("Interface scale (%)",70,130,p.scale*100,5,function(v1) p.scale=v1/100 position() end,true)
 option(settings,"Animations","motion")
 option(settings,"Floating signal","floatSignal")
+option(settings,"Show floating diamond button","showLauncher")
 option(settings,"Notifications","alerts")
 option(settings,"FPS & ping watermark","water")
 option(settings,"Compact watermark","compact")
@@ -1926,9 +2213,27 @@ fh:CreateSlider("Max Pull Distance",1,100,100,1,function(fl)T=fl end)
 fh:CreateLabel("Hold Left Mouse or R2 to pull (Legit)")
 
 local fm=eA:CreateTab("Sticky")
-fm:CreateSection("Sticky Head")
-local fn=fm:CreateToggle("Enable Sticky",false,function(fo)G=fo if G then J=bA()else bK()end end)
+fm:CreateSection("Head hold")
+fm:CreateLabel("Jump to attach. Walk off or toggle Sticky off to release.")
+eA.ScreenGui.Destroying:Connect(function()
+ G=false
+ jumpGate.watch(nil)
+ e:UnbindFromRenderStep(stickyBinding)
+ bK()
+end)
+local fn=fm:CreateToggle("Enable Sticky",false,function(fo)G=fo bK() jumpGate.watch(G and k.Character and k.Character:FindFirstChildOfClass("Humanoid") or nil) end)
 fm:CreateSlider("Stickiness",0,10,2,0.1,function(fp)H=fp end)
+fm:CreateToggle("Use standard Roblox idle",true,function(value)
+ idleMemory.standard=value
+ if headHold then
+  local old=headHold
+  restoreHeadPose()
+  headHold={head=old.head,height=old.height,x=old.x,z=old.z,grace=old.grace,entry=old.entry}
+  quietHeadPose(jumpGate.h,headHold)
+ end
+end)
+fm:CreateSlider("Centering time (seconds)",0,.6,.24,.02,function(value) idleMemory.settle=value end)
+fm:CreateSlider("Standing height offset",-1,1,0,.05,function(value) idleMemory.offset=value end)
 fm:CreateSlider("Sticky Radius",5,100,25,5,function(fq)I=fq end)
 fm:CreateKeybind("Sticky Key",Enum.KeyCode.Unknown,function()fn:SetState(not fn:GetState())end)
 
@@ -2047,7 +2352,7 @@ end
 
 -- Heartbeat
 e.Heartbeat:Connect(function()
-	if not autoRushEnabled then
+	if G or not autoRushEnabled then
 		autoRushTarget = nil
 		return
 	end
