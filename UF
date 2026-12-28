@@ -2827,8 +2827,10 @@ local function findCarrier(root)
  return best
 end
 local binding="VOID_RushAfterInput"
+local turnTime=0
 local x,z,lastCarrier=0,0,nil
 local function resetWalk()
+ turnTime=0
  x,z,lastCarrier=0,0,nil
 end
 local function update(dt)
@@ -2854,24 +2856,33 @@ local function update(dt)
  local distance=flat.Magnitude
  local velocity=other.AssemblyLinearVelocity
  local vx,vz=velocity.X,velocity.Z
- local moving=math.sqrt(vx*vx+vz*vz)
  if distance<=1.25 then resetWalk() return end
- local dir=flat.Unit
  local input=hum.MoveDirection
- if input and input.Magnitude>.1 then
-  resetWalk()
-  return
- end
+ if input and input.Magnitude>.1 then resetWalk() return end
  if lastCarrier~=target then resetWalk() lastCarrier=target end
  local speed=math.max(1,hum.WalkSpeed)
  local pace=math.min(1,autoRushSpeed/speed)
- local away=math.max(0,vx*dir.X+vz*dir.Z)
+ local ux,uz=flat.X/distance,flat.Z/distance
+ local radial=vx*ux+vz*uz
+ local side=vz*ux-vx*uz
+ local away=math.max(0,radial)
  local approach=math.min(pace,away/speed+pace*(distance-1.25)/2.25)
- local lead=math.min(.14,distance*.45/math.max(moving,1))
- local dx,dz=flat.X+vx*lead,flat.Z+vz*lead
- local scale=approach/math.sqrt(dx*dx+dz*dz)
- local rate=3+rushStrength*.1
- if distance<5 then rate=rate+5 end
+ -- Aim across the runner's path, with a bounded lateral correction.
+ local horizon=math.min(.34,distance/math.max(6,speed*pace-radial)*.7)
+ local lateral=math.clamp(side*horizon,-distance*.62,distance*.62)
+ local dx,dz=flat.X-uz*lateral,flat.Z+ux*lateral
+ local length=math.sqrt(dx*dx+dz*dz)
+ local scale=approach/length
+ local rate=5+rushStrength*.08
+ local previous=math.sqrt(x*x+z*z)
+ if previous>.05 then
+  local alignment=math.clamp((dx*x+dz*z)/(length*previous),-1,1)
+  if alignment<.45 then turnTime=.12 end
+  rate=rate+math.min(14,16*(1-alignment))
+ end
+ turnTime=math.max(0,turnTime-dt)
+ if turnTime>0 then rate=math.max(18,rate) end
+ if distance<5 then rate=rate+4 end
  local weight=1-math.exp(-rate*math.min(dt,.08))
  x=x+(dx*scale-x)*weight
  z=z+(dz*scale-z)*weight
@@ -2896,8 +2907,9 @@ local autoRushToggle=autoTab:CreateToggle("Enable Auto Rush",false,setRush)
 autoTab:CreateKeybind("Auto Rush Key",Enum.KeyCode.Unknown,function()
  autoRushToggle:SetState(not autoRushToggle:GetState())
 end)
-autoTab:CreateSlider("Rush Speed",6,45,18,1,function(val) autoRushSpeed=val end)
+autoTab:CreateSlider("Rush Speed",6,45,18,0.1,function(val) autoRushSpeed=val end)
 autoTab:CreateSlider("Rush Strength (%)",5,100,40,5,function(val) rushStrength=val end)
+autoTab:CreateLabel("Strength sets acceleration. Sharp turns get a faster response.")
 autoTab:CreateSlider("Rush Range",30,180,120,5,function(val) autoRushRange=val end)
 autoTab:CreateToggle("Skip teammates",true,function(value) checkTeam=value end)
 autoTab:CreateSection("Auto Jump")
