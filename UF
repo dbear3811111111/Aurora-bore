@@ -326,40 +326,52 @@ local function findQBPad()
 end
 
 local assists={}
-local Z do local aa=nil local ab=0 local ac=0.15 local function ad()local ae=g:FindFirstChild("Games")if ae then for _,af in ipairs(ae:GetChildren())do local ag=af:FindFirstChild("Replicated")if ag then for _,ah in ipairs(ag:GetDescendants())do if ah:IsA("BasePart")and ah.Name=="Football"then return ah end end end end end local ai=g:FindFirstChild("MiniGames")if ai then for _,aj in ipairs(ai:GetChildren())do local ak=aj:FindFirstChild("Replicated")if ak then for _,al in ipairs(ak:GetDescendants())do if al:IsA("BasePart")and al.Name=="Football"then return al end end end end end local am=g:FindFirstChild("ParkMap")if am then local an=am:FindFirstChild("Replicated")if an then local ao=an:FindFirstChild("Fields")if ao then for _,ap in ipairs(ao:GetChildren())do local aq=ap:FindFirstChild("Replicated")if aq then local ar=aq:FindFirstChild("Football")if ar and ar:IsA("BasePart")then return ar end end end end end end local as=g:FindFirstChild("ParkMatchMap")if as then local at=as:FindFirstChild("Replicated")if at then local au=at:FindFirstChild("Fields")if au then local av=au:FindFirstChild("MatchField")if av then local aw=av:FindFirstChild("Replicated")if aw then local ax=aw:FindFirstChild("Football")if ax and ax:IsA("BasePart")then return ax end end end end end end return nil end Z=function()local ay=os.clock()if aa and aa.Parent then return aa end if(ay-ab)<ac then return aa end aa=ad()ab=ay return aa end end local function az(aA)if not aA then return false end return aA.AssemblyLinearVelocity.Magnitude>2 end local function aB(aC)if not aC then return false end local aD=k.Character if not aD then return false end local aE=aC.Parent while aE do if aE==aD then return true end if aE==g then return false end aE=aE.Parent end return false end local function aF(aG)if not aG or not X then return end if not az(aG)then return end local aH=aG.AssemblyLinearVelocity local aI=aH.Magnitude local aJ=R if U then if aI>80 then aJ=12 elseif aI>50 then aJ=8 elseif aI>25 then aJ=5 else aJ=3 end end local aK=(aI>0)and(aH.Unit*aJ)or Vector3.new(0,0,0)local aL=aG.Position+aK+Vector3.new(0,3,0)if(aL-X.Position).Magnitude>T then return end local aM=(aG.Position-X.Position).Unit X.CFrame=X.CFrame:Lerp(CFrame.new(aL,aL+aM),S)end d.InputBegan:Connect(function(aR,aS)if aS then return end if aR.UserInputType==Enum.UserInputType.MouseButton1 or aR.KeyCode==Enum.KeyCode.ButtonR2 then if not assists.closed and not d:GetFocusedTextBox() then Q=P assists.held=true end end end)d.InputEnded:Connect(function(aT)if aT.UserInputType==Enum.UserInputType.MouseButton1 or aT.KeyCode==Enum.KeyCode.ButtonR2 then Q=false assists.held=false end end)local function aU()local aV=k.Character local aW=aV and aV:FindFirstChildOfClass("Humanoid")if aW then aW.WalkSpeed=n end end local function aX()m=false if o then o:Disconnect()o=nil end if p then p:Disconnect()p=nil end local aY=k.Character local aZ=aY and aY:FindFirstChildOfClass("Humanoid")if aZ then aZ.WalkSpeed=16 end end local function a_0()aX()m=true aU()local a_1=k.Character local a_2=a_1 and a_1:FindFirstChildOfClass("Humanoid")if a_2 then o=a_2:GetPropertyChangedSignal("WalkSpeed"):Connect(function()if m then a_2.WalkSpeed=n end end)end p=k.CharacterAdded:Connect(function(a_3)local a_4=a_3:WaitForChild("Humanoid")if m then a_4.WalkSpeed=n if o then o:Disconnect()end o=a_4:GetPropertyChangedSignal("WalkSpeed"):Connect(function()if m then a_4.WalkSpeed=n end end)end end)end local function a_5()local a_6=k.Character return a_6 and a_6:FindFirstChildOfClass("Humanoid")end local function a_7()local a_8=a_5()if not a_8 then return end if D[a_8]==nil then D[a_8]=a_8.HipHeight end if B then a_8.HipHeight=D[a_8]+C end end local function a_9()B=false if E then E:Disconnect()E=nil end if F then F:Disconnect()F=nil end local a__=a_5()if a__ and D[a__]~=nil then a__.HipHeight=D[a__]end end local function b0()a_9()B=true a_7()local b1=a_5()if b1 then E=b1:GetPropertyChangedSignal("HipHeight"):Connect(function()if B then b1.HipHeight=D[b1]+C end end)end F=k.CharacterAdded:Connect(function(b2)local b3=b2:WaitForChild("Humanoid")if B then if D[b3]==nil then D[b3]=b3.HipHeight end b3.HipHeight=D[b3]+C if E then E:Disconnect()end E=b3:GetPropertyChangedSignal("HipHeight"):Connect(function()if B then b3.HipHeight=D[b3]+C end end)end end)end assists.parts=setmetatable({},{__mode="k"})
+local Z do local aa=nil local ab=0 local ac=0.15 local function ad()local ae=g:FindFirstChild("Games")if ae then for _,af in ipairs(ae:GetChildren())do local ag=af:FindFirstChild("Replicated")if ag then for _,ah in ipairs(ag:GetDescendants())do if ah:IsA("BasePart")and ah.Name=="Football"then return ah end end end end end local ai=g:FindFirstChild("MiniGames")if ai then for _,aj in ipairs(ai:GetChildren())do local ak=aj:FindFirstChild("Replicated")if ak then for _,al in ipairs(ak:GetDescendants())do if al:IsA("BasePart")and al.Name=="Football"then return al end end end end end local am=g:FindFirstChild("ParkMap")if am then local an=am:FindFirstChild("Replicated")if an then local ao=an:FindFirstChild("Fields")if ao then for _,ap in ipairs(ao:GetChildren())do local aq=ap:FindFirstChild("Replicated")if aq then local ar=aq:FindFirstChild("Football")if ar and ar:IsA("BasePart")then return ar end end end end end end local as=g:FindFirstChild("ParkMatchMap")if as then local at=as:FindFirstChild("Replicated")if at then local au=at:FindFirstChild("Fields")if au then local av=au:FindFirstChild("MatchField")if av then local aw=av:FindFirstChild("Replicated")if aw then local ax=aw:FindFirstChild("Football")if ax and ax:IsA("BasePart")then return ax end end end end end end return nil end Z=function()local ay=os.clock()if aa and aa.Parent then return aa end if(ay-ab)<ac then return aa end aa=ad()ab=ay return aa end end local function az(aA)if not aA then return false end return aA.AssemblyLinearVelocity.Magnitude>2 end local function aB(aC)if not aC then return false end local aD=k.Character if not aD then return false end local aE=aC.Parent while aE do if aE==aD then return true end if aE==g then return false end aE=aE.Parent end return false end local function aF(aG,dt)if not aG or not X then return end if not az(aG)then return end local aH=aG.AssemblyLinearVelocity local aI=aH.Magnitude local aJ=R if U then if aI>80 then aJ=12 elseif aI>50 then aJ=8 elseif aI>25 then aJ=5 else aJ=3 end end local aK=(aI>0)and(aH.Unit*aJ)or Vector3.new(0,0,0)local aL=aG.Position+aK+Vector3.new(0,3,0)if(aL-X.Position).Magnitude>T then return end local aM=(aG.Position-X.Position).Unit X.CFrame=X.CFrame:Lerp(CFrame.new(aL,aL+aM),1-(1-S)^(90*math.min(dt,.05)))end d.InputBegan:Connect(function(aR,aS)if aS then return end if aR.UserInputType==Enum.UserInputType.MouseButton1 or aR.KeyCode==Enum.KeyCode.ButtonR2 then if not assists.closed and not d:GetFocusedTextBox() then Q=P assists.held=true end end end)d.InputEnded:Connect(function(aT)if aT.UserInputType==Enum.UserInputType.MouseButton1 or aT.KeyCode==Enum.KeyCode.ButtonR2 then Q=false assists.held=false end end)local function aU()local aV=k.Character local aW=aV and aV:FindFirstChildOfClass("Humanoid")if aW then aW.WalkSpeed=n end end local function aX()m=false if o then o:Disconnect()o=nil end if p then p:Disconnect()p=nil end local aY=k.Character local aZ=aY and aY:FindFirstChildOfClass("Humanoid")if aZ then aZ.WalkSpeed=16 end end local function a_0()aX()m=true aU()local a_1=k.Character local a_2=a_1 and a_1:FindFirstChildOfClass("Humanoid")if a_2 then o=a_2:GetPropertyChangedSignal("WalkSpeed"):Connect(function()if m then a_2.WalkSpeed=n end end)end p=k.CharacterAdded:Connect(function(a_3)local a_4=a_3:WaitForChild("Humanoid")if m then a_4.WalkSpeed=n if o then o:Disconnect()end o=a_4:GetPropertyChangedSignal("WalkSpeed"):Connect(function()if m then a_4.WalkSpeed=n end end)end end)end local function a_5()local a_6=k.Character return a_6 and a_6:FindFirstChildOfClass("Humanoid")end local function a_7()local a_8=a_5()if not a_8 then return end if D[a_8]==nil then D[a_8]=a_8.HipHeight end if B then a_8.HipHeight=D[a_8]+C end end local function a_9()B=false if E then E:Disconnect()E=nil end if F then F:Disconnect()F=nil end local a__=a_5()if a__ and D[a__]~=nil then a__.HipHeight=D[a__]end end local function b0()a_9()B=true a_7()local b1=a_5()if b1 then E=b1:GetPropertyChangedSignal("HipHeight"):Connect(function()if B then b1.HipHeight=D[b1]+C end end)end F=k.CharacterAdded:Connect(function(b2)local b3=b2:WaitForChild("Humanoid")if B then if D[b3]==nil then D[b3]=b3.HipHeight end b3.HipHeight=D[b3]+C if E then E:Disconnect()end E=b3:GetPropertyChangedSignal("HipHeight"):Connect(function()if B then b3.HipHeight=D[b3]+C end end)end end)end assists.parts=setmetatable({},{__mode="k"})
 assists.sides=false
 assists.red=BrickColor.new("Really red")
+function assists.restore(part)
+ local saved=assists.parts[part]
+ if not saved then return end
+ if saved.visual then saved.visual:Destroy()
+ elseif part.Parent then
+  part.CanCollide=false
+  part.Size=saved.size part.Color=saved.color part.Material=saved.material
+  part.Transparency=saved.alpha part.CanCollide=saved.solid
+ end
+ assists.parts[part]=nil
+end
+function assists.clearTop()
+ if assists.floor then assists.floor:Destroy() assists.floor=nil end
+ assists.base=nil
+ for part in pairs(assists.parts) do assists.restore(part) end
+end
 local function b4(player)
  if player==k or not player.Character then return end
  local part=player.Character:FindFirstChild("HumanoidRootPart")
  if not part then return end
  local saved=assists.parts[part]
- if q then
+ if not q then assists.restore(part) return end
+ local head=player.Character:FindFirstChild("Head")
+ local top=head and head.Position.Y+head.Size.Y*.5-part.Position.Y or r*.5
+ local size=Vector3.new(r,math.min(r,math.max(1,2*top)),r)
+ if not assists.sides then
+  if saved and not saved.visual then assists.restore(part) saved=nil end
   if not saved then
-   assists.parts[part]={owner=player,size=part.Size,color=part.Color,material=part.Material,alpha=part.Transparency,solid=part.CanCollide}
+   local box=Instance.new("BoxHandleAdornment")
+   box.Adornee=part box.Color3=assists.red.Color box.AlwaysOnTop=false
+   box.Name="VoidHitboxPreview"
+   saved={owner=player,visual=box}
+   assists.parts[part]=saved
   end
-  local head=player.Character:FindFirstChild("Head")
-  local top=head and head.Position.Y+head.Size.Y*.5-part.Position.Y or r*.5
-  local height=math.min(r,math.max(1,2*top))
-  local solid=assists.sides
-  if not solid and X and X.Parent and W then
-   local feet=X.Position.Y-X.Size.Y*.5-W.HipHeight
-   if W.RigType==Enum.HumanoidRigType.R6 then
-    local leg=X.Parent:FindFirstChild("Left Leg")
-    feet=feet-(leg and leg.Size.Y or 2)
-   end
-   solid=feet>=part.Position.Y+height*.5-.35 and X.AssemblyLinearVelocity.Y<=part.AssemblyLinearVelocity.Y+1
-  end
-  if part.CanCollide~=solid then part.CanCollide=solid end
-  if part.Size.X~=r or math.abs(part.Size.Y-height)>.08 or part.Size.Z~=r then part.Size=Vector3.new(r,height,r) end
-  if part.Transparency~=s then part.Transparency=s end
-  if part.BrickColor~=assists.red then part.BrickColor=assists.red end
-  if part.Material~=Enum.Material.Neon then part.Material=Enum.Material.Neon end
- elseif saved then
-  part.Size=saved.size part.Color=saved.color part.Material=saved.material
-  part.Transparency=saved.alpha part.CanCollide=saved.solid
-  assists.parts[part]=nil
+  saved.visual.Size=size saved.visual.Transparency=s saved.visual.Parent=part
+  return
  end
+ if saved and saved.visual then assists.restore(part) saved=nil end
+ if not saved then
+  assists.parts[part]={owner=player,size=part.Size,color=part.Color,material=part.Material,alpha=part.Transparency,solid=part.CanCollide}
+ end
+ part.Size=size part.CanCollide=true part.Transparency=s
+ part.BrickColor=assists.red part.Material=Enum.Material.Neon
 end
 local function b7()for _,b8 in ipairs(a:GetPlayers())do b4(b8)end end local function b9()q=false b7()end local function ba()local bb={}local bc=k.Name local bd=tostring(k.UserId)local function be(bf)if not bf then return end for _,bg in ipairs(bf:GetChildren())do if bg.Name==bc or bg.Name==bd then if bg:IsA("BasePart")then table.insert(bb,bg)end for _,bh in ipairs(bg:GetDescendants())do if bh:IsA("BasePart")then table.insert(bb,bh)end end end end end local bi=workspace:FindFirstChild("Games")if bi then for _,bj in ipairs(bi:GetChildren())do local bk=bj:FindFirstChild("Replicated")if bk then be(bk:FindFirstChild("Hitboxes"))end end end local bl=workspace:FindFirstChild("MiniGames")if bl then for _,bm in ipairs(bl:GetChildren())do local bn=bm:FindFirstChild("Replicated")if bn then be(bn:FindFirstChild("Hitboxes"))end end end local bo=workspace:FindFirstChild("ParkMap")if bo then for _,bp in ipairs(bo:GetChildren())do local bq=bp:FindFirstChild("Replicated")if bq then be(bq:FindFirstChild("Hitboxes"))end end end return bb end local function br()local bs=os.clock()if y and(bs-z)<1 then local bt=true for _,bu in ipairs(y)do if not bu or not bu.Parent then bt=false break end end if bt then return y end end y=ba()z=bs return y end local function bv()for _,bw in ipairs(br())do if not x[bw]then x[bw]={Size=bw.Size,Transparency=bw.Transparency,CanCollide=bw.CanCollide}end bw.CanCollide=false bw.Size=Vector3.new(v,v,v)bw.Transparency=w end end local function bx()for by,bz in pairs(x)do if by and by.Parent then by.Size=bz.Size by.Transparency=bz.Transparency by.CanCollide=bz.CanCollide end end table.clear(x)y=nil z=0 end assists.priority="Nearest"
 assists.targetName=""
@@ -371,8 +383,31 @@ function assists.teams()
  end
  return false
 end
+assists.blocked={}
+assists.airPull=true
+assists.forward=0
+assists.side=0
+function assists.parseList(text)
+ local blocked,names={},{}
+ for entry in text:gmatch("[^,%s]+") do
+  local name=entry:match("^@?([%w_]+)$")
+  if not name or #name>20 then return nil end
+  if not blocked[name:lower()] then
+   blocked[name:lower()]=true
+   table.insert(names,name)
+  end
+ end
+ return blocked,table.concat(names,", "),#names
+end
+function assists.shift(other)
+ local look=other.CFrame.LookVector
+ local len=math.sqrt(look.X*look.X+look.Z*look.Z)
+ if len<.001 then return Vector3.new(0,0,0) end
+ return Vector3.new((look.X*assists.forward-look.Z*assists.side)/len,0,
+  (look.Z*assists.forward+look.X*assists.side)/len)
+end
 function assists.allowed(p)
- if not p or p==k then return false end
+ if not p or p==k or assists.blocked[p.Name:lower()] then return false end
  if assists.priority=="Selected" then return p.Name:lower()==assists.targetName:lower() end
  if assists.priority=="Teammate" then
   return p.Team~=nil and p.Team==k.Team and not p.Neutral and assists.teams()
@@ -381,6 +416,21 @@ function assists.allowed(p)
 end
 function assists.stride()
  return 2^((assists.sensitivity-50)/50)
+end
+local function bA()
+ local root=k.Character and k.Character:FindFirstChild("HumanoidRootPart")
+ if not root then return end
+ local best,dist=nil,math.huge
+ for _,p in ipairs(a:GetPlayers()) do
+  local char=p.Character
+  local other=char and char:FindFirstChild("HumanoidRootPart")
+  local h=char and char:FindFirstChildOfClass("Humanoid")
+  if other and h and h.Health>0 and char:FindFirstChild("Head") and assists.allowed(p) then
+   local gap=(root.Position-other.Position).Magnitude
+   if gap<=I and gap<dist then best,dist=p,gap end
+  end
+ end
+ return best
 end
 local stickyWalker,stickyBase,stickySet
 local walkX,walkZ=0,0
@@ -515,6 +565,70 @@ local function balancePose(hold,char,dt)
  tilt(parts.LeftShoulder,.034*breath,.014*sway,-.045*strength-.016*breath)
  tilt(parts.RightShoulder,-.034*breath,-.014*sway,.045*strength+.016*breath)
 end
+function assists.updateFloor(dt)
+ local best,y
+ if not assists.sides and X and X.Parent and W and W.Health>0 and not W.Sit and not W.PlatformStand then
+  local feet=X.Position.Y-X.Size.Y*.5-W.HipHeight
+  if W.RigType==Enum.HumanoidRigType.R6 then
+   local leg=X.Parent:FindFirstChild("Left Leg")
+   feet=feet-(leg and leg.Size.Y or 2)
+  end
+  local half=r*.5
+  for part,info in pairs(assists.parts) do
+   if info.visual and part.Parent and info.owner.Character==part.Parent and
+    math.abs(X.Position.X-part.Position.X)<=half and math.abs(X.Position.Z-part.Position.Z)<=half then
+    local head=part.Parent:FindFirstChild("Head")
+    if head then
+     local top=head.Position.Y+head.Size.Y*.5
+     local gap=feet-top
+     local vy=X.AssemblyLinearVelocity.Y-head.AssemblyLinearVelocity.Y
+     local onTop=part==assists.base
+     if gap>=(onTop and -.22 or -.04) and gap<=math.min(2,.3+math.max(0,-vy)*dt)
+      and vy<=(onTop and 6 or 1) and (not y or top>y) then
+      best,y=part,top
+     end
+    end
+   end
+  end
+ end
+ assists.base=best
+ local floor=assists.floor
+ if not best then
+  if floor and floor.Parent then floor.Parent=nil end
+  return
+ end
+ if not floor then
+  floor=Instance.new("Part")
+  floor.Name="VOID_HeadSurface"
+  floor.Anchored=true floor.CanCollide=true floor.CanTouch=false
+  floor.Transparency=1 floor.CastShadow=false
+  assists.floor=floor
+ end
+ if floor.Size.X~=r or floor.Size.Y~=.0625 then floor.Size=Vector3.new(r,.0625,r) end
+ floor.CFrame=CFrame.new(best.Position.X,y-.03125,best.Position.Z)
+ if not floor.Parent then floor.Parent=workspace end
+end
+function assists.virtualLanding(root,height,dt)
+ local best,head,nearest=nil,nil,math.huge
+ for part,info in pairs(assists.parts) do
+  local char=part.Parent
+  if info.visual and char and info.owner.Character==char then
+   local p=part.CFrame:PointToObjectSpace(root.Position)
+   local dist=p.X*p.X+p.Z*p.Z
+   if dist<nearest and math.abs(p.X)<=r*.5 and math.abs(p.Z)<=r*.5 then
+    local helmet=char:FindFirstChild("Head")
+    if helmet then
+     local gap=root.Position.Y-height-helmet.Position.Y-helmet.Size.Y*.5
+     local vy=root.AssemblyLinearVelocity.Y-helmet.AssemblyLinearVelocity.Y
+     if vy<=0 and gap<=.12 and gap>=-math.min(.85,.12-vy*dt) and assists.allowed(info.owner) then
+      best,head,nearest=info.owner,helmet,dist
+     end
+    end
+   end
+  end
+ end
+ return best,head,height
+end
 local function bK()
  restoreHeadPose()
  J=nil
@@ -563,7 +677,19 @@ end
 function jumpGate.top(head,other)
  return head.Position.Y+head.Size.Y*.5
 end
-function jumpGate.support(char,root,h)
+function jumpGate.finish(root,height,dt)
+ if not assists.airPull or not J or not J.Character or walkedOff then return end
+ local head=J.Character:FindFirstChild("Head")
+ if not head then return end
+ local diff=root.Position-head.Position
+ local gap=diff.Y-height-head.Size.Y*.5
+ local vy=root.AssemblyLinearVelocity.Y-head.AssemblyLinearVelocity.Y
+ if vy>2 or gap>.48 or gap< -math.min(1.45,.85+math.abs(vy)*math.min(dt,.05)) then return end
+ local radius=math.min(3.4,math.max(2.5,head.Size.X*.5+1.6))
+ if diff.X*diff.X+diff.Z*diff.Z>radius*radius then return end
+ return J,head,height
+end
+function jumpGate.support(char,root,h,dt)
  local params=jumpGate.params
  if not params then
   params=RaycastParams.new()
@@ -577,9 +703,20 @@ function jumpGate.support(char,root,h)
   local leg=char:FindFirstChild("Left Leg")
   height=height+(leg and leg.Size.Y or 2)
  end
+ if dt and jumpGate.air and h.FloorMaterial==Enum.Material.Air then
+  local owner,head=jumpGate.finish(root,height,dt)
+  if owner then return owner,head,height end
+ end
+ if dt and q and not assists.sides and h.FloorMaterial==Enum.Material.Air then
+  local owner,head=assists.virtualLanding(root,height,dt)
+  if owner then return owner,head,height end
+ end
  local hit=workspace:Raycast(root.Position,Vector3.new(0,-height-.18,0),params)
  if not hit or hit.Normal.Y<.55 or math.abs(hit.Distance-height)>.2 then return end
  local surface=hit.Instance
+ if surface==assists.floor then surface=assists.base end
+
+ if not surface then return end
  local owner=a:GetPlayerFromCharacter(surface.Parent)
  if not assists.allowed(owner) or not owner.Character then return end
  if surface.Name~="Head" and not (q and assists.parts[surface]) then return end
@@ -728,6 +865,33 @@ end
 function guard.reselect()
  if G then bK() guard.scan=0 end
 end
+assists.boostPower=100
+function guard.toggleSticky(enabled)
+ if enabled and not G then guard.boostUsed=false end
+ G=enabled
+end
+function guard.launch(root,h,hold)
+ if guard.boostUsed or not assists.boost or hold.entry or guard.flight then return false end
+ guard.boostUsed=true
+ guard.flight=h
+ guard.untilTime=os.clock()+.2
+ jumpGate.air=false
+ jumpGate.jumped=nil
+ guard.last=nil
+ bK()
+ h:ChangeState(Enum.HumanoidStateType.Freefall)
+ root.AssemblyLinearVelocity=Vector3.new(0,assists.boostPower,0)
+ return true
+end
+function guard.inFlight(h,root)
+ if not guard.flight then return false end
+ if guard.flight~=h then guard.flight=nil return false end
+ jumpGate.air=false
+ if os.clock()>=guard.untilTime and h.FloorMaterial~=Enum.Material.Air and root.AssemblyLinearVelocity.Y<=2 then
+  guard.flight=nil
+ end
+ return true
+end
 local function bL(dt)
  if not G then return end
  local char=k.Character
@@ -737,6 +901,7 @@ local function bL(dt)
  if stickyWalker and stickyWalker~=h then bK() end
  jumpGate.watch(h)
  guard.animations(h)
+ if guard.inFlight(h,root) then return end
  if (guard.track and guard.track.IsPlaying) or guard.down(h,root) or (guard.last and (root.Position-guard.last).Magnitude>6) then
   guard.release(true) guard.drop() return
  end
@@ -754,8 +919,10 @@ local function bL(dt)
   return
  end
  local state=h:GetState()
+ local jumping=assists.airPull and (state==Enum.HumanoidStateType.Jumping or
+  (jumpGate.air and state==Enum.HumanoidStateType.Freefall and h.FloorMaterial==Enum.Material.Air))
  if not headHold then
-  local owner,head,height=jumpGate.support(char,root,h)
+  local owner,head,height=jumpGate.support(char,root,h,dt)
   if walkedOff then
    releaseTime=releaseTime-dt if owner==walkedOff or releaseTime>0 then return end
    walkedOff=nil
@@ -766,7 +933,10 @@ local function bL(dt)
    headHold={head=head,height=height,x=0,z=0,grace=.12,entry={elapsed=0,duration=idleMemory.settle*math.clamp(4/(H+2),.5,2)}}
    quietHeadPose(h,headHold)
    jumpGate.air=false
-  else return end
+  elseif not jumping then
+   if J or stickyWalker then bK() end
+   return
+  end
  end
  if headHold then
   local hold=headHold
@@ -797,7 +967,7 @@ local function bL(dt)
   local edge=math.max(head.Size.X,head.Size.Z)*.5+.38
 
   local leaving=hold.x*hold.x+hold.z*hold.z>=edge*edge
-  local pos=head.Position
+  local pos=head.Position+assists.shift(otherRoot)
   local goal=Vector3.new(pos.X+hold.x,jumpGate.top(head,otherRoot)+hold.height+idleMemory.offset,pos.Z+hold.z)
   if not leaving then goal=idleMemory.center(hold,goal,root.Position,step) end
   if (goal-root.Position).Magnitude>(hold.entry and 9 or 5) or guard.blocked(char,target,root,goal) then guard.drop() return end
@@ -807,6 +977,7 @@ local function bL(dt)
    return
   end
   h:Move(Vector3.new(0,0,0),false)
+  if guard.launch(root,h,hold) then return end
   balancePose(hold,char,step)
   for track in pairs(hold.muted or {}) do
    if not track.IsPlaying then hold.muted[track]=nil
@@ -818,6 +989,49 @@ local function bL(dt)
   root.AssemblyLinearVelocity=Vector3.new(0,0,0)
   return
  end
+ local target=J and J.Character
+ local other=target and target:FindFirstChild("HumanoidRootPart")
+ if not other or (other.Position-root.Position).Magnitude>I then
+  if not jumping then bK() return end
+  local now=os.clock()
+  if now<(guard.scan or 0) then stopWalking() return end
+  guard.scan=now+.08
+  J=bA()
+  if J then guard.scan=0 end
+  target=J and J.Character
+  other=target and target:FindFirstChild("HumanoidRootPart")
+ end
+ local alive=target and target:FindFirstChildOfClass("Humanoid")
+ if not other or not alive or alive.Health<=0 then bK() return end
+ local offset=other.Position-root.Position
+ if guard.down(alive,other) or guard.blocked(char,target,root,other.Position) then bK() guard.scan=os.clock()+.08 return end
+ if assists.sticky then
+  local v=other.AssemblyLinearVelocity
+  local lead=math.min(.12,2/math.max(1,v.Magnitude))
+  offset=offset+Vector3.new(v.X,0,v.Z)*lead
+ end
+ local flat=Vector3.new(offset.X,0,offset.Z)
+ local distance=flat.Magnitude
+ if distance<=(stickyWalker and .12 or .23) then stopWalking() return end
+ stickyWalker=h
+ if m then
+  stickyBase,stickySet=nil,nil
+ else
+  if not stickySet or h.WalkSpeed~=stickySet then stickyBase=h.WalkSpeed end
+  if stickyBase<=0 then stopWalking() return end
+  stickySet=math.max(stickyBase,math.min(32,18+2*H))
+  if h.WalkSpeed~=stickySet then h.WalkSpeed=stickySet end
+ end
+ local speed=math.max(1,h.WalkSpeed)
+ local desired=math.min(speed,math.sqrt(2*90*math.max(0,distance-.12)))
+ local dx=flat.X/distance*desired-walkX
+ local dz=flat.Z/distance*desired-walkZ
+ local change=math.sqrt(dx*dx+dz*dz)
+ local braking=walkX*dx+walkZ*dz<0
+ local step=math.min(1,(braking and 110 or 82)*math.min(dt,.05)/math.max(.001,change))
+ walkX=walkX+dx*step
+ walkZ=walkZ+dz*step
+ h:Move(Vector3.new(walkX/speed,0,walkZ/speed),false)
 end
 local stickyBinding="VOID_WalkAfterInput"
 e:UnbindFromRenderStep(stickyBinding)
@@ -871,7 +1085,7 @@ do
    return
   end
   if now<diveAt-.65 then return end
-  if assists.phase and dist<40 and not h.PlatformStand then
+  if assists.phase and dist<40 and not h.PlatformStand and not (pull and not assists.soft and dist<=T and dist>5) then
    local shift=intercept(delta,v,root.AssemblyLinearVelocity)
    if shift then
     local length=shift.Magnitude
@@ -886,8 +1100,7 @@ do
   end
   local align=assists.catch and dist<12 and (close>0 or flat.Magnitude<3)
   if pull and not assists.v2 and not assists.soft and not align then
-   assists.elapsed=(assists.elapsed or 0)+dt
-   if assists.elapsed>=1/60 then assists.elapsed=0 aF(ball) end
+   aF(ball,dt)
    return
   end
   if not (pull and dist<=T) and not align then return end
@@ -913,8 +1126,8 @@ do
   local length=aim.Magnitude
   if length<.25 then return end
   local soft=assists.soft or not pull or dist>T
-  local rate=soft and 5 or 12
-  local move=math.min(length*(1-math.exp(-rate*S*5*step)),step*(soft and 18 or 48))
+  local rate=soft and 5 or 18
+  local move=math.min(length*(1-math.exp(-rate*S*5*step)),step*(soft and 18 or 72))
   root.CFrame=root.CFrame+aim.Unit*move
  end
  assists.connection=e.Heartbeat:Connect(assist)
@@ -1376,6 +1589,29 @@ local function register(name,kind,initial,get,set)
  local id=name:lower():gsub("[^%w]+","_"):gsub("^_+",""):gsub("_+$","")
  hub.entries[id]={kind=kind,initial=initial,get=get,set=set}
 end
+function tabMethods:StickyList()
+ local box=make("TextBox",self.Page,{Name="StickyBlacklist",Text="",PlaceholderText="Blacklist: @name1, @name2",Size=xy(555,38),BackgroundColor3=card,TextColor3=ink,PlaceholderColor3=muted,TextSize=14,Font=Enum.Font.Gotham,ClearTextOnFocus=false,LayoutOrder=10},8)
+ local hint=self:CreateLabel("Separate usernames with commas. Press Enter to save.")
+ local saved=""
+ local function apply(value)
+  if type(value)~="string" then return end
+  local names,clean,count=assists.parseList(value)
+  if not names then
+   box.Text=saved
+   hint.Text="Invalid username. Your previous list is still active."
+   return
+  end
+  assists.blocked=names
+  saved=clean
+  box.Text=clean
+  hint.Text="Blocked: "..count.."   |   Clear the box and press Enter to reset."
+  if J and names[J.Name:lower()] then guard.reselect() end
+ end
+ box.FocusLost:Connect(function(enter)
+  if enter then apply(box.Text) else box.Text=saved end
+ end)
+ register("Sticky blacklist","version","",function() return saved end,apply)
+end
 function tabMethods:StickyPriority()
  local obj=row(self,"Sticky priority",46)
  local nextMode={Nearest="Teammate",Teammate="Selected",Selected="Nearest"}
@@ -1388,12 +1624,13 @@ function tabMethods:StickyPriority()
   choice.TextColor3=accent
   box.Visible=mode=="Selected"
   if mode=="Selected" then
+   if assists.blocked[assists.targetName:lower()] then hint.Text="Selected player is blacklisted." return end
    local found=false
    for _,p in ipairs(a:GetPlayers()) do if assists.allowed(p) then found=true break end end
    hint.Text=assists.targetName=="" and "Enter a Roblox username above." or ((found and "Target: @" or "Waiting for @")..assists.targetName)
   elseif mode=="Teammate" then
-   hint.Text=assists.teams() and "Attach only when landing on a teammate." or "Teams unavailable here. Choose Selected to pick a player."
-  else hint.Text="Attach to the player directly under your feet." end
+   hint.Text=assists.teams() and "Only teammates are eligible." or "Teams unavailable here. Choose Selected to pick a player."
+  else hint.Text="Target the nearest eligible player." end
  end
  local function mode(v)
   if not nextMode[v] then return end
@@ -1421,6 +1658,36 @@ function tabMethods:StickyPriority()
   elapsed=elapsed+dt
   if elapsed>=1 then elapsed=0 draw() end
  end)
+end
+function tabMethods:StickyVersion()
+ local obj=row(self,"Sticky version",46)
+ local selected=1
+ local buttons={}
+ local function draw()
+  for i,btn in ipairs(buttons) do
+   btn.BackgroundColor3=i==selected and accent or line
+   btn.TextColor3=i==selected and ink or muted
+  end
+ end
+ local function choose(v)
+  if type(v)=="boolean" then v=v and 2 or 1 end
+  if not buttons[v] or selected==v then return end
+  stopWalking()
+  if not headHold then J=nil end
+  selected=v
+  assists.sticky=v~=1
+  assists.boost=v==3
+  draw()
+ end
+ for i=1,3 do
+  local version=i
+  buttons[i]=button(obj,"V"..i,xy(320+(i-1)*61,8),xy(56,30),line,function() choose(version) track(obj) end)
+ end
+ watch(draw)
+ register("Use Sticky V2","version",false,function()
+  if selected==3 then return 3 end
+  return selected==2
+ end,choose)
 end
 function tabMethods:Version(name,key,apply)
  local obj=row(self,name,46)
@@ -2579,9 +2846,9 @@ f0:CreateKeybind("Loop Speed Key",Enum.KeyCode.Unknown,function()f1:SetState(not
 
 local f4=eA:CreateTab("Hitbox")
 f4:CreateSection("Player Hitbox")
-f4:CreateToggle("Enable Hitbox",false,function(f5)q=f5 b7()end)
-f4:CreateToggle("Solid sides",false,function(v) assists.sides=v if q then b7() end end)
-f4:CreateLabel("Off = land on top only. On = solid contact from all sides.")
+f4:CreateToggle("Enable Hitbox",false,function(f5)q=f5 assists.clearTop() b7()end)
+f4:CreateToggle("Solid sides",false,function(v) assists.sides=v assists.clearTop() if q then b7() end end)
+f4:CreateLabel("Off = stand on top without solid sides. On = full collision.")
 f4:CreateSlider("Hitbox Size",1,10,7,0.1,function(f6)r=f6 if q then b7()end end)
 f4:CreateSlider("Hitbox Transparency",0,1,0.5,0.01,function(f7)s=f7 if q then b7()end end)
 a.PlayerAdded:Connect(function(f8)f8.CharacterAdded:Connect(function()task.wait(1)if q then b4(f8)end end)end)
@@ -2591,15 +2858,15 @@ do
  t=e.PreSimulation:Connect(function(dt)
   if not q then return end
   elapsed=elapsed+dt
-  if elapsed>=.25 then elapsed=0 b7() return end
+  if not assists.sides then assists.updateFloor(dt) end
+  if elapsed<.25 and not assists.sides then return end
+  if elapsed>=.25 then elapsed=0 b7() end
   for part,info in pairs(assists.parts) do
-   if part.Parent then
-    local player=info.owner
-    if player and X and (part.Position-X.Position).Magnitude<22 then b4(player) end
-   else assists.parts[part]=nil end
+   if not part.Parent or info.owner.Character~=part.Parent then assists.restore(part)
+   elseif assists.sides and not part.CanCollide then b4(info.owner) end
   end
  end)
- eA.ScreenGui.Destroying:Connect(function() t:Disconnect() end)
+ eA.ScreenGui.Destroying:Connect(function() t:Disconnect() assists.clearTop() end)
 end
 
 local fa=eA:CreateTab("TR")
@@ -2624,7 +2891,7 @@ fh:Version("Pull Vector version","Use Pull Vector V2",function(v)
 end)
 fh:CreateLabel("V1 = original. V2 leads the pass and limits each step.")
 fh:CreateToggle("Soft Pull",false,function(v) assists.soft=v end)
-fh:CreateLabel("Slower movement toward the ball. Works with V1 and V2.")
+fh:CreateLabel("On = gentle pull. Off = stronger response in V1 and V2.")
 fh:CreateToggle("Enable Pull Vector",false,function(fi)P=fi if not fi then Q=false end end)
 fh:CreateToggle("Auto Placement",true,function(fj)U=fj end)
 fh:CreateSlider("Vector Smoothness",0.01,1,0.20,0.01,function(fk)S=fk end)
@@ -2660,14 +2927,21 @@ end)
 jumpGate.spawn=k.CharacterAdded:Connect(jumpGate.observe)
 jumpGate.observe(k.Character)
 guard.start(k:FindFirstChildOfClass("PlayerGui"))
-local fn=fm:CreateToggle("Enable Sticky",false,function(fo)G=fo guard.bind(fo) bK() guard.enable(fo) jumpGate.watch(G and k.Character and k.Character:FindFirstChildOfClass("Humanoid") or nil) end)
-fm:Version("Sticky version","Use Sticky V2",function(v)
- stopWalking()
- if not headHold then J=nil end
- assists.sticky=v
+local fn=fm:CreateToggle("Enable Sticky",false,function(fo)guard.toggleSticky(fo) guard.bind(fo) bK() guard.enable(fo) jumpGate.watch(G and k.Character and k.Character:FindFirstChildOfClass("Humanoid") or nil) end)
+fm:StickyVersion()
+fm:CreateLabel("V3 boosts once. Turn Sticky off and back on to recharge.")
+fm:CreateSlider("V3 Head Boost Power",25,180,100,.1,function(v) assists.boostPower=v end)
+fm:CreateToggle("Midair Pull",true,function(v)
+ assists.airPull=v
+ if not v and not headHold then guard.reselect() end
 end)
-fm:CreateLabel("Land on a head or hitbox to center. V2 softens walk-off recovery.")
+fm:CreateLabel("Jump to pull. Turn off for head or hitbox contact only.")
+fm:CreateSlider("Sticky Radius",5,100,25,5,function(v) I=v end)
 fm:StickyPriority()
+fm:StickyList()
+fm:CreateSlider("Forward offset",-1,1,0,.1,function(v) assists.forward=v end)
+fm:CreateSlider("Side offset",-1,1,0,.1,function(v) assists.side=v end)
+fm:CreateLabel("Positive moves forward or right. Negative moves back or left.")
 fm:CreateSlider("Walk-off sensitivity (%)",0,100,50,1,function(v) assists.sensitivity=v end)
 fm:CreateLabel("Higher = easier to walk off. 50 keeps the original feel.")
 fm:CreateSlider("Stickiness",0,10,2,0.1,function(fp)H=fp end)
