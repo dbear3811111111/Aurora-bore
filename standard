@@ -1321,6 +1321,7 @@ end
 local function register(name,kind,initial,get,set)
  local id=name:lower():gsub("[^%w]+","_"):gsub("^_+",""):gsub("_+$","")
  hub.entries[id]={kind=kind,initial=initial,get=get,set=set}
+ return hub.entries[id]
 end
 function tabMethods:CreateToggle(name,value,callback,localOnly)
  local obj=row(self,name,46)
@@ -1383,7 +1384,7 @@ function tabMethods:CreateSlider(name,lo,hi,value,step,callback,localOnly)
  end)
  hook(input.InputChanged,function(ev) if held and (ev==held or (held.UserInputType==Enum.UserInputType.MouseButton1 and ev.UserInputType==Enum.UserInputType.MouseMovement)) then slide(ev) end end)
  hook(input.InputEnded,function(ev) if ev==held then held=nil save() end end)
- if not localOnly then register(name,"slider",value,function() return value end,set) end
+ if not localOnly then local item=register(name,"slider",value,function() return value end,set) item.minimum=lo item.maximum=hi end
  return set
 end
 local listening
@@ -1773,6 +1774,84 @@ local function loadValues(data,reset)
  end
  return errors
 end
+do
+ local edition="Standard"
+ local function readValues()
+  local values={}
+  for id,item in pairs(hub.entries) do values[id]=item.get() end
+  return values
+ end
+ local function validValue(id,item,v)
+  if item.kind=="slider" then return type(v)=="number" and v>=item.minimum-1e-7 and v<=item.maximum+1e-7 end
+  if item.kind=="key" then
+   if type(v)~="string" or #v>50 then return false end
+   if v=="Unknown" or v=="None" then return id~="gui_toggle_key" end
+   local ok,key=pcall(function() return Enum.KeyCode[v] end)
+   return ok and key~=nil and typeof(key)=="EnumItem"
+  end
+  if id=="sticky_blacklist" then return type(v)=="string" and assists.parseList(v)~=nil end
+  if id=="sticky_target" then return type(v)=="string" and #v<=20 and v:match("^[%w_]*$")~=nil end
+  if id=="sticky_priority" then return v=="Nearest" or v=="Selected" or v=="Teammate" end
+  if id=="use_sticky_v2" and v==3 then return true end
+  return type(v)=="boolean"
+ end
+ local function decode(text)
+  if #text>16384 then return nil,"Config exceeds 16 KB." end
+  local ok,data=pcall(function() return http:JSONDecode(text) end)
+  if not ok or type(data)~="table" then return nil,"Paste a valid VOID config." end
+  if data.format~=nil or data.edition~=nil or data.values~=nil then
+   if data.format~="VOID-1" or type(data.values)~="table" then return nil,"Unsupported config format." end
+   if data.edition~=edition then return nil,"Choose a "..edition.." config." end
+   data=data.values
+  elseif edition~="Crew War" then return nil,"Paste a "..edition.." export." end
+  local count=0
+  for id,v in pairs(data) do
+   local item=hub.entries[id]
+   if not item or not validValue(id,item,v) then return nil,"Unknown or invalid setting. Nothing changed." end
+   count=count+1
+  end
+  if count==0 then return nil,"This config is empty." end
+  local keys={}
+  for id,item in pairs(hub.entries) do
+   if item.kind=="key" then
+    local key=data[id] or item.get()
+    if key~="Unknown" and key~="None" then
+     if keys[key] then return nil,"Duplicate keybind: "..key end
+     keys[key]=true
+    end
+   end
+  end
+  return data,count
+ end
+ settings:CreateSection("Config sharing")
+ local box=make("TextBox",settings.Page,{Name="ConfigCode",Text="",PlaceholderText="Paste a config here",ClearTextOnFocus=false,MultiLine=false,TextXAlignment=Enum.TextXAlignment.Left,TextSize=14,Font=Enum.Font.Code,TextColor3=ink,PlaceholderColor3=muted,BackgroundColor3=card,Size=xy(555,42),ClipsDescendants=true,LayoutOrder=10},8)
+ make("UIPadding",box,{PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12)})
+ local status=settings:CreateLabel("Includes controls and keybinds. Review player names before sharing.")
+ action(settings,"Export Config",function()
+  local ok,text=pcall(function() return http:JSONEncode({format="VOID-1",edition=edition,values=readValues()}) end)
+  if not ok or #text>16384 then status.Text="Export failed or too large." return end
+  box.Text=text
+  if setclipboard_safe(text) then status.Text="Config copied. Paste it with Ctrl+V."
+  else status.Text="Select the code and press Ctrl+C." box:CaptureFocus() box.CursorPosition=#text+1 box.SelectionStart=1 end
+ end)
+ action(settings,"Import Config",function()
+  local values,count=decode(box.Text)
+  if not values then status.Text=count return end
+  confirm("Apply "..count.." settings? This can enable controls.",function()
+   local old=readValues()
+   local ok,errors=pcall(loadValues,values,false)
+   if not ok or errors~=0 then
+    local restored,failed=pcall(loadValues,old,false)
+    status.Text=restored and failed==0 and "Import failed. Previous settings restored." or "Import failed. Check your settings."
+    return
+   end
+   refresh()
+   status.Text="Applied "..count.." settings."
+  end)
+ end)
+ settings:CreateSection("Interface")
+end
+
 settings:CreateLabel(disk and "Interface preferences save automatically." or "Session only • file access unavailable")
 local zoom=settings:CreateSlider("Interface scale (%)",70,130,p.scale*100,5,function(v1) p.scale=v1/100 position() end,true)
 option(settings,"Animations","motion")
