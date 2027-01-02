@@ -2917,11 +2917,249 @@ eC:CreateSlider("Jump Impulse Mult",0.1,20,0.63,0.05,function(eY)eJ=eY end)
 eC:CreateSlider("Jump Cooldown (s)",0.1,5,1.5,0.1,function(eZ)eK=eZ end)
 eC:CreateSlider("Fall Gravity",10,600,215,0.1,function(e_)eL=e_ end)
 
+do
+ local players=game:GetService("Players")
+ local run=game:GetService("RunService")
+ local gravity,normal=196.2,196.2
+ local impulse,boost,cooldown,fall=false,0.63,1.5,215
+ local enabled=false
+ local states,active={},{}
+ local connections={}
+ local status,count
+ local function undo(s)
+  local m=s.motor
+  if s.written and m and m.Parent and m.Transform==s.written then m.Transform=s.before end
+  s.written=nil
+ end
+ local function finish(s)
+  undo(s)
+  active[s]=nil
+  s.motor=nil
+ end
+ local function forget(p)
+  local s=states[p]
+  if s then finish(s) states[p]=nil end
+ end
+ local function stop()
+  for _,c in ipairs(connections) do c:Disconnect() end
+  table.clear(connections)
+  for p in pairs(states) do forget(p) end
+ end
+ local function startJump(s,v,now)
+  local torso=s.char:FindFirstChild("LowerTorso") or s.char:FindFirstChild("Torso")
+  local motor=s.root:FindFirstChild("RootJoint") or (torso and torso:FindFirstChild("Root"))
+  if not motor or not motor:IsA("Motor6D") or motor.Part0~=s.root or motor.Part1~=torso then return end
+  local apply=impulse and now>=s.ready
+  if apply then s.ready=now+cooldown end
+  s.velocity=v
+  s.launch=v+(apply and boost or 0)
+  s.down=impulse and fall or gravity
+  s.apex=s.launch/gravity
+  s.high=s.launch*s.apex*.5
+  s.duration=math.max(2*v/normal,s.apex+math.sqrt(2*s.high/s.down))
+  s.start=now
+  s.motor=motor
+  active[s]=true
+  count+=1
+  status.Text="Visual jumps: "..count
+ end
+ local function sample(p,now,cam)
+  local char=p.Character
+  local root=char and char:FindFirstChild("HumanoidRootPart")
+  if not root or (root.Position-cam.CFrame.Position).Magnitude>180 then forget(p) return end
+  local s=states[p]
+  local pos=root.Position.Y
+  if not s or s.root~=root or math.abs(pos-s.last)>16 then
+   forget(p)
+   s={root=root,char=char,hum=char:FindFirstChildOfClass("Humanoid"),last=pos,base=pos,time=now,ready=0,armed=true}
+   states[p]=s
+  end
+  local h=s.hum
+  if not h or not h.Parent or h.Health<=0 or h.Sit then forget(p) return end
+  local change=pos-s.last
+  s.last=pos
+  if change<=0 or (now-s.time>.45 and change<.1) then
+   s.base,s.time=pos,now
+   if not active[s] then s.armed=true end
+  end
+  if active[s] or not s.armed then return end
+  local y=root.AssemblyLinearVelocity.Y
+  local rise=pos-s.base
+  if (rise>=1.1 and change>.01) or (y>12 and h:GetState()==Enum.HumanoidStateType.Jumping) then
+   s.armed=false
+   local _,visible=cam:WorldToViewportPoint(root.Position)
+   if not visible then return end
+   local t=math.max(.03,now-s.time)
+   startJump(s,math.clamp(math.max(y,t<.32 and rise/t+normal*t*.5 or 0),32,85),now)
+  end
+ end
+ local function refresh()
+  stop()
+  count=0
+  if not enabled then status.Text="Off" return end
+  if gravity==normal and not impulse then status.Text="Normal gravity" return end
+  status.Text="Waiting for a jump"
+  local elapsed=0
+  connections[1]=players.PlayerRemoving:Connect(forget)
+  connections[2]=run.Heartbeat:Connect(function(dt)
+   elapsed+=dt
+   if elapsed<.05 then return end
+   elapsed=elapsed%.05
+   local cam=workspace.CurrentCamera
+   if not cam then return end
+   local now=os.clock()
+   for _,p in ipairs(players:GetPlayers()) do
+    if p~=players.LocalPlayer then sample(p,now,cam) end
+   end
+  end)
+  connections[3]=run.PreAnimation:Connect(function()
+   for s in pairs(active) do undo(s) end
+  end)
+  connections[4]=run.PreSimulation:Connect(function()
+   if not next(active) then return end
+   local now=os.clock()
+   for s in pairs(active) do
+    local m=s.motor
+    local t=now-s.start
+    if t>=s.duration or not m.Parent or m.Part0~=s.root or not s.root.Parent then
+     finish(s)
+    else
+     undo(s)
+     local ref=math.max(0,s.velocity*t-.5*normal*t*t)
+     local alt
+     if t<=s.apex then alt=s.launch*t-.5*gravity*t*t
+     else alt=math.max(0,s.high-.5*s.down*(t-s.apex)^2) end
+     local shift=(s.root.CFrame*m.C0):VectorToObjectSpace(Vector3.new(0,alt-ref,0))
+     s.before=m.Transform
+     m.Transform=s.before+shift
+     s.written=m.Transform
+    end
+   end
+  end)
+ end
+ eC:CreateSection("Flip Gravity")
+ status=eC:CreateLabel("Off")
+ eC:CreateToggle("Enable Flip Gravity",false,function(v) enabled=v refresh() end)
+ eC:CreateSlider("Flip Gravity Value",10,300,196.2,0.1,function(v)
+  gravity=math.clamp(math.round(v*10)/10,10,300)
+  refresh()
+ end)
+ eC:CreateSection("Flip Impulse Jump")
+ eC:CreateToggle("Enable Flip Impulse Jump",false,function(v) impulse=v refresh() end)
+ eC:CreateSlider("Flip Jump Impulse Mult",0.1,20,0.63,0.05,function(v) boost=v end)
+ eC:CreateSlider("Flip Jump Cooldown (s)",0.1,5,1.5,0.1,function(v) cooldown=v end)
+ eC:CreateSlider("Flip Fall Gravity",10,600,215,0.1,function(v) fall=v end)
+ eC:CreateLabel("Local pose effect. Separate labels may stay at ground level.")
+ eA.ScreenGui.Destroying:Connect(stop)
+end
+
 local f0=eA:CreateTab("LS")
 f0:CreateSection("Loop Speed")
-local f1=f0:CreateToggle("Enable Loop Speed",false,function(f2)if f2 then a_0()else aX()end end)
-f0:CreateSlider("Walk Speed",16,500,16,0.1,function(f3)n=f3 if m then aU()end end)
-f0:CreateKeybind("Loop Speed Key",Enum.KeyCode.Unknown,function()f1:SetState(not f1:GetState())end)
+do
+ local normal,cf
+ local active,pass=false,false
+ local speed,extra=32,0
+ local links={}
+ local current,step
+ local tags=game:GetService("CollectionService")
+ local near=OverlapParams.new()
+ near.FilterType=Enum.RaycastFilterType.Exclude
+ near.RespectCanCollide=true
+ local cast=RaycastParams.new()
+ cast.FilterType=Enum.RaycastFilterType.Exclude
+ cast.RespectCanCollide=true
+ local function barrier(part)
+  local node=part
+  while node and node~=workspace do
+   local name=node.Name:lower():gsub("[%s_%-]","")
+   if name:find("barrier",1,true) or name=="invisiblewall" or name=="scrimmagewall" or name:match("^wall[1-4]$") or tags:HasTag(node,"Barrier") then return true end
+   node=node.Parent
+  end
+  return false
+ end
+ local function release(part)
+  for _,joint in pairs(links[part]) do joint:Destroy() end
+  links[part]=nil
+ end
+ local function clear()
+  for part in pairs(links) do release(part) end
+ end
+ local function tickMovement(dt)
+  local char=k.Character
+  if current~=char then clear() current=char extra=0 end
+  local root=char and char:FindFirstChild("HumanoidRootPart")
+  local hum=char and char:FindFirstChildOfClass("Humanoid")
+  if not root or not hum or hum.Health<=0 or hum.Sit or hum.PlatformStand or root.Anchored or hum.WalkSpeed<=0 then
+   extra=0 clear() return
+  end
+  local ignore={char}
+  if pass then
+   near.FilterDescendantsInstances={char}
+   local found={}
+   local body
+   for _,part in ipairs(workspace:GetPartBoundsInRadius(root.Position,12,near)) do
+    if part.CanCollide and barrier(part) then
+     found[part]=true
+     table.insert(ignore,part)
+     if not links[part] then
+      links[part]={}
+      body=body or char:GetChildren()
+      for _,limb in ipairs(body) do
+       if limb:IsA("BasePart") then
+        local joint=Instance.new("NoCollisionConstraint")
+        joint.Part0=limb
+        joint.Part1=part
+        joint.Parent=limb
+        table.insert(links[part],joint)
+       end
+      end
+     end
+    end
+   end
+   for part in pairs(links) do if not found[part] then release(part) end end
+  end
+  if not active or m or headHold or stickyWalker then extra=0 return end
+  local input=hum.MoveDirection
+  local dir=Vector3.new(input.X,0,input.Z)
+  if dir.Magnitude<.05 then extra=0 return end
+  dt=math.min(dt,.05)
+  local desired=math.max(0,speed-hum.WalkSpeed)
+  extra=extra+(desired-extra)*(1-math.exp(-18*dt))
+  local distance=extra*dt*math.min(1,dir.Magnitude)
+  if distance<.001 then return end
+  cast.FilterDescendantsInstances=ignore
+  cast.CollisionGroup=root.CollisionGroup
+  local hit=workspace:Blockcast(root.CFrame,Vector3.new(1.8,2,1.2),dir.Unit*(distance+.08),cast)
+  if hit then distance=math.max(0,hit.Distance-.08) end
+  if distance>0 then root.CFrame=root.CFrame+dir.Unit*distance end
+ end
+ local function refresh()
+  if not pass then clear() end
+  if active or pass then
+   if not step then step=e.PreSimulation:Connect(tickMovement) end
+  elseif step then step:Disconnect() step=nil current=nil end
+ end
+ normal=f0:CreateToggle("Enable Loop Speed",false,function(on)
+  if on then
+   if active then cf:SetState(false) end
+   a_0()
+  elseif m then aX() end
+ end)
+ f0:CreateSlider("Walk Speed",16,500,16,0.1,function(value)n=value if m then aU()end end)
+ f0:CreateKeybind("Loop Speed Key",Enum.KeyCode.Unknown,function()normal:SetState(not normal:GetState())end)
+ f0:CreateSection("CFrame Movement")
+ cf=f0:CreateToggle("CFrame Loop",false,function(on)
+  if on and m then normal:SetState(false) end
+  active=on extra=0 refresh()
+ end)
+ f0:CreateSlider("CFrame Speed",16,120,32,0.1,function(value) speed=value end)
+ f0:CreateKeybind("CFrame Loop Key",Enum.KeyCode.Unknown,function() cf:SetState(not cf:GetState()) end)
+ f0:CreateToggle("Pass Through Barriers",false,function(on) pass=on refresh() end)
+ f0:CreateLabel("Includes Scrimmage Wall and Wall 1 through Wall 4.")
+ eA.ScreenGui.Destroying:Connect(function()
+  active=false pass=false refresh()
+ end)
+end
 
 local f4=eA:CreateTab("Hitbox")
 f4:CreateSection("Player Hitbox")
@@ -3518,30 +3756,27 @@ end})
 specialTab:CreateButton({
 	Name = "Clear Ads",
 	Callback = function()
-		local parkMap = workspace:FindFirstChild("ParkMap")
-		if not parkMap then 
-			warn("ParkMap not found")
-			return 
-		end
-
-		local replicated = parkMap:FindFirstChild("Replicated")
-		if not replicated then 
-			warn("Replicated not found")
-			return 
-		end
-
-		local ads = replicated:FindFirstChild("Ads")
-		if not ads then 
-			warn("Ads folder not found")
-			return 
-		end
-
-		-- Delete all children inside the Ads folder
-		for _, ad in ipairs(ads:GetChildren()) do
-			ad:Destroy()
-		end
-
-		print("Cleared all ads")
+        local endzone = {
+            GameplayNorthEndzoneLeft=true,
+            GameplayNorthEndzoneRight=true,
+            GameplaySouthEndzoneLeft=true,
+            GameplaySouthEndzoneRight=true,
+        }
+        local park = workspace:FindFirstChild("ParkMap")
+        local rep = park and park:FindFirstChild("Replicated")
+        local original = rep and rep:FindFirstChild("Ads")
+        local count = 0
+        for _,folder in ipairs(workspace:GetDescendants()) do
+            if folder.Name == "Ads" and folder.Parent then
+                for _,ad in ipairs(folder:GetChildren()) do
+                    if folder == original or endzone[ad.Name] then
+                        ad:Destroy()
+                        count += 1
+                    end
+                end
+            end
+        end
+        print("Cleared", count, "ad objects")
 	end
 })
 
